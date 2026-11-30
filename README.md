@@ -189,6 +189,18 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.9 – the confirmed ETD PTM is the schedule, Slide without double entry, Booking Request helper
+
+Closes the three gaps between the shop-floor flow and CLC (still no Forwarder login, no API, no company name):
+
+1. **Confirmed ETD PTM = the Delivery Truck schedule and the KPI baseline.** The *ETD PTM Date / Time* that Logistics types into **Logistics Confirm Schedule** of the **first** Forwarder round becomes the Firm schedule of the trip: Delivery Board day / time, Booking list, "Status vs Plan", On-plan KPI, Management Overview months, printed Shipment Slip / Sketch. It is *derived* in code (`fwdBase()`), so the plan's own `etd` / `deliveryTime` are never rewritten, and a round that is only *requested* (not confirmed yet) changes nothing. Plans without Forwarder data, and plans that were slid before the Forwarder step was used, keep their schedule exactly as before. The Booking dialog shows both the confirmed schedule and the original Key Data date.
+2. **Slide takes its new date from the next round — typed once.** For a plan that has Forwarder rounds, *Slide* needs only a reason; the date / time may stay empty. The Slide is saved as **pending** (*รอวันใหม่จาก Forwarder*): the trip stays on its previous day, counts as a Slide, and is not asked to be "Judged" again. Send the new **Forwarder Booking Request** (round N+1) and, when the Forwarder replies, type the **ETD PTM** into its Logistics Confirm Schedule — the Slide's new date / time are filled in from it (and follow later corrections of that round). A date typed by hand still works and also closes a waiting Slide. The KPI baseline stays the first confirmed schedule, so a Slide still counts against the plan. Plans without any Forwarder round: Slide asks for the date exactly as before.
+3. **Booking Request helper + status.** *✉ สร้างข้อความ Booking Request* builds an English e-mail text (Shipment · Dimension · Order · Container Assignment, remark, the fields to reply with; a re-booking paragraph after a Slide) that Logistics edits, copies and pastes into their own mail program, or prints as an A4 PDF to attach. CLC sends nothing. The Booking list has a **Forwarder / Dimension** column and a filter (not sent / waiting / confirmed / new request needed / Dimension not confirmed; search also finds the Forwarder's Booking No.); the Delivery Board shows the same chips under the trip status (columns and status symbols unchanged).
+
+Also fixed: saving a plan again from *New Shipment* no longer drops its Forwarder rounds and WH FG Dimension result.
+
+No new database change (v3.8's `20261201_forwarder_booking.sql` is still the only migration for Forwarder data). Tests: `tests/flow39.test.js` (new).
+
 ## v3.8 – Forwarder booking (generic Forwarder), Slide = new Forwarder Booking Request, Cancel = performance record
 
 The real on-site route (from `Flow_Program.drawio`, confirmed with the shop floor):
@@ -203,7 +215,7 @@ The real on-site route (from `Flow_Program.drawio`, confirmed with the shop floo
 Delivery Booking dialog (plan payload only — no table change):
 - **WH FG · Dimension**: OK / NG · Re-calculate → Approve (`dimApproval`).
 - **Forwarder Booking Request · round N** (`fwd[]`): Forwarder Name (optional), Booking Request (date).
-- **Logistics Confirm Schedule**: ETD PTM Date, ETD PTM Time, Carrier Name, Booking No., Invoice No., Ref No., Remark. These are stored on the round only — they never overwrite the plan's ETD / delivery time, which stay the original booking baseline for the On-plan KPI. The Invoice No. is offered in the delivery section while that field is still empty.
+- **Logistics Confirm Schedule**: ETD PTM Date, ETD PTM Time, Carrier Name, Booking No., Invoice No., Ref No., Remark. These are stored on the round only — they never overwrite the plan's ETD / delivery time (from v3.9 the first round's ETD PTM is *used* as the schedule and KPI baseline, see above). The Invoice No. is offered in the delivery section while that field is still empty.
 - **Forwarder Booking History**: every round, as typed. After a **Slide** the dialog opens a blank round N+1 (nothing carried over) and the Booking list / Delivery Board show *ต้องส่ง Forwarder Booking Request ใหม่*. Plans without Forwarder data behave exactly as before.
 - **Slide / Cancel records keep the Forwarder** (round, name, Carrier, Booking No.).
 - **Management Overview › Forwarder Performance**: Trips / Delivered / On time / Delay / Slide (times) / Re-booking / Cancel / Outstanding / On plan % per Forwarder name (case-insensitive; plans without a name share one row), plus a **Slide / Cancel Log**. Trips, Delivered, On time and Delay count by the Forwarder of the latest round; Slide by the Forwarder of the round that was slid; Cancel by the Forwarder on the Cancel record.
