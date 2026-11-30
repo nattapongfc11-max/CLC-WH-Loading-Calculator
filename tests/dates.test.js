@@ -50,9 +50,9 @@ const textOf=h=>h.replace(/<style[\s\S]*?<\/style>/g,'').replace(/<script[\s\S]*
   // ---------- date boxes (typing / calendar) ----------
   const raw=el=>Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value').get.call(el),type=(el,t)=>{Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value').set.call(el,t);el.dispatchEvent(new w.Event('input',{bubbles:true}))};
   const boxes=[...d.querySelectorAll('input.dmyin')];
-  ok(['reqDate','etd','bkFrom','bkTo','histFrom','histTo','bk_loadDate','bk_slideDate'].every(id=>d.getElementById(id).classList.contains('dmyin')&&d.getElementById(id).type==='text'&&d.getElementById(id).placeholder==='dd/mm/yyyy'),'every date box (Request, ETD, Booking / History filters, Loading date, Slide) is a dd/mm/yyyy box');
+  ok(['reqDate','bkFrom','bkTo','histFrom','histTo','bk_loadDate','bk_slideDate'].every(id=>d.getElementById(id).classList.contains('dmyin')&&d.getElementById(id).type==='text'&&d.getElementById(id).placeholder==='dd/mm/yyyy'),'every date box (Request, Booking / History filters, Loading date, Slide) is a dd/mm/yyyy box');
   ok(![...d.querySelectorAll('input[type=date]')].some(e=>!e.classList.contains('dmypk')),'no native browser date box is left (its format would follow the browser, not dd/mm/yyyy)');
-  const etd=d.getElementById('etd');etd.value='2026-12-05';
+  const etd=d.getElementById('reqDate');etd.value='2026-12-05';
   ok(raw(etd)==='05/12/2026'&&etd.value==='2026-12-05','value 2026-12-05 is shown as 05/12/2026 and still read back as 2026-12-05');
   type(etd,'27112026');ok(raw(etd)==='27/11/2026'&&etd.value==='2026-11-27','typing 27112026 -> 27/11/2026 (slashes added)');
   type(etd,'2711');ok(raw(etd)==='27/11'&&etd.value==='','half-typed date reads as empty');

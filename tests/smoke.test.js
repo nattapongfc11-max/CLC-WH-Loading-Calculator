@@ -51,7 +51,7 @@ setTimeout(()=>{
   w.models=[{model:'A',planQty:200*20,actualQty:null,packingModel:'A'}];w.generateAllocations();w.renderCalc();
   ok(/20 \/ 20/.test(d.getElementById('floorStatus').textContent)&&/เหลือ 0/.test(d.getElementById('floorStatus').textContent),'20 pallets on 40HC -> exactly full, no warning');
   // 4. Dashboard / History
-  const today=new Date().toISOString().slice(0,10);
+  const today=w.localDay();
   w.plans=[{planId:'P1',requestDate:today,etd:today,destination:'JP',port:'TKY',shipBy:'Sea',deliveryTime:'09:30',models:[{model:'A'}],summary:{models:1,pallets:3,qty:600,gross:900,cbm:4.2},updatedAt:today+'T01:00:00Z'},
            {planId:'P2',requestDate:'2020-01-05',destination:'US',port:'LAX',models:[{model:'B'}],summary:{models:1,pallets:1,qty:60,gross:200,cbm:1}}];
   w.eval('DASH.y='+new Date().getFullYear()+';DASH.m='+(new Date().getMonth()+1)+';DASH.g="dd"');w.renderAll();

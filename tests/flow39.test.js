@@ -56,7 +56,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),TH=/[฀-๿]/;
   const s0=saved&&saved.slides&&saved.slides[0];
   ok(s0&&s0.toDate===''&&s0.pending===true&&s0.fromDate===sh(1)&&s0.fromTime==='10:00'&&s0.reason==='truck late'&&s0.fwd&&s0.fwd.round===1,'Slide without a date is saved as PENDING (from = confirmed schedule, Forwarder round snapshot kept)');
   ok(!alerts.some(a=>/เลือกวันที่ส่งใหม่/.test(a))&&$('bookModal').classList.contains('open'),'no date prompt, dialog stays open for the next step');
-  ok(/ต้องส่ง Forwarder Booking Request ใหม่/.test($('bkFwdState').textContent)&&/วันใหม่ของ Slide ตามจาก ETD PTM/.test($('bkFwdState').textContent),'dialog: new Booking Request needed, Slide date will follow the Forwarder\'s ETD PTM');
+  ok(/ต้องยืนยัน Schedule ใหม่/.test($('bkFwdState').textContent)&&/ส่ง Forwarder Booking Request ใหม่ทางอีเมล/.test($('bkFwdState').textContent)&&/วันใหม่ของ Slide ตามจาก ETD PTM/.test($('bkFwdState').textContent),'dialog: new Logistics Confirm Schedule needed (new e-mail request), Slide date will follow the Forwarder\'s ETD PTM');
   ok(/รอวันใหม่จาก Forwarder/.test($('bkState').textContent)&&/รอวันใหม่จาก Forwarder/.test($('bkSlideHint').textContent),'history + hint show the Slide waiting for the Forwarder');
   const bs=w.boardStatus(S1,new Date());
   ok(bs.key==='slide'&&/รอวันใหม่จาก Forwarder/.test(bs.sub)&&/ต้องส่ง Forwarder Booking Request ใหม่/.test(bs.sub),'Delivery Board status: Slide · waiting for the new date · new Booking Request needed');
@@ -74,7 +74,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),TH=/[฀-๿]/;
   ok(w.needJudge(new Date()).length===0&&w.boardStatus(O1,new Date()).key==='delay'&&/รอวันใหม่จาก Forwarder/.test(w.boardStatus(O1,new Date()).sub),'overdue pending Slide: shown as Delay (waiting for the new date), not in the "must Judge" prompt');
   // new round: request first, confirmation later
   const S2=P('S2',{fwd:[rnd(1,{confDate:sh(1),confTime:'10:00',bookingNo:'BK1'})]});w.plans=[S2];w.openBooking('S2');$('bk_slideReason').value='no truck';await w.slideBooking();
-  saved=null;fillFwd({Name:'Forwarder B',ReqDate:day,ConfDate:'',ConfTime:'',BookingNo:'',Carrier:''});await w.saveFwd();
+  saved=null;fillFwd({ConfDate:'',ConfTime:'',BookingNo:'',Carrier:''});await w.saveFwd();
   ok(saved.fwd.length===2&&saved.fwd[1].round===2&&saved.slides[0].pending===true&&saved.slides[0].toDate==='','round 2 requested (not confirmed): the Slide is still waiting');
   ok(/Slide รอวันใหม่จากรอบนี้/.test($('bkFwdState').textContent),'dialog: "the Slide takes its new date from this round"');
   ok(w.planDay(S2)===sh(1),'baseline still = round 1 (the original confirmed schedule)');
@@ -92,11 +92,11 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),TH=/[฀-๿]/;
   // a typed date is replaced by the Forwarder\'s confirmed date of the next round; the earlier Slide keeps its date
   w.openBooking('S2');set('slideDate',sh(10));set('slideTime','10:00');$('bk_slideReason').value='again';await w.slideBooking();
   ok(saved.slides.length===2&&saved.slides[1].toDate===sh(10)&&!saved.slides[1].pending,'second Slide with a typed date');
-  w.openBooking('S2');fillFwd({Name:'Forwarder B',ConfDate:sh(12),ConfTime:'08:00'});await w.saveFwd();
+  w.openBooking('S2');fillFwd({ConfDate:sh(12),ConfTime:'08:00'});await w.saveFwd();
   ok(saved.fwd.length===3&&saved.slides[1].toDate===sh(12)&&saved.slides[1].toTime==='08:00'&&saved.slides[0].toDate===sh(8),'round 3 confirmed: Slide 2 follows it, Slide 1 keeps its date');
   // a Slide made before any round existed is left alone
   const L1=P('L1',{slides:[{fromDate:sh(5),fromTime:'23:59',toDate:sh(6),toTime:'10:00',at:'2026-01-01T00:00:00.000Z'}]});w.plans=[L1];w.openBooking('L1');
-  fillFwd({Name:'Forwarder A',ReqDate:day,ConfDate:sh(4),ConfTime:'11:00'});await w.saveFwd();
+  fillFwd({ConfDate:sh(4),ConfTime:'11:00'});await w.saveFwd();
   ok(saved.slides.length===1&&saved.slides[0].toDate===sh(6)&&saved.slides[0].toTime==='10:00','an old Slide (before the first round) is not rewritten');
   ok(w.planDay(L1)===sh(5)&&w.effDay(L1)===sh(6),'…and its schedule is unchanged');
   // manual date closes a waiting Slide
@@ -124,15 +124,15 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),TH=/[฀-๿]/;
   ok(!TH.test(t1)&&!/yusen/i.test(t1)&&/Dear Forwarder/.test(t1)&&/Please reply with: ETD PTM Date \/ Time, Carrier Name, Booking No., Invoice No., Ref No. and Remark/.test(t1),'e-mail text is English, generic "Forwarder", asks for the Logistics Confirm Schedule fields');
   ok(/Not confirmed yet/.test(t1),'Dimension not confirmed is stated honestly');
   // dialog: open, warning, copy, print
-  w.fwdReqOpen();ok($('bkReqBox').style.display===''&&$('bkReqText').value===t1.replace(w.dmy(day),w.dmy(day))&&/ยังไม่ยืนยัน Dimension/.test($('bkReqWarn').textContent),'dialog: text box opens with the request and warns that WH FG has not confirmed the Dimension');
-  await w.saveDim('ok');w.fwdReqOpen();ok(!/ยังไม่ยืนยัน Dimension/.test($('bkReqWarn').textContent)&&/Approved/.test($('bkReqText').value)&&!/Not confirmed yet/.test($('bkReqText').value),'after WH FG approves: no warning, text says Approved');
-  $('bkReqText').value+='\nP.S. edited';let copied='';Object.defineProperty(w.navigator,'clipboard',{value:{writeText:async s=>{copied=s}},configurable:true});
-  await w.fwdReqCopy();ok(copied.endsWith('P.S. edited')&&/คัดลอกแล้ว/.test($('bkReqMsg').textContent),'copy sends the (editable) text to the clipboard');
+  w.fwdReqOpen();ok($('reqModal').classList.contains('open')&&$('reqText').value===t1&&/ยังไม่ยืนยัน Dimension/.test($('reqWarn').textContent),'dialog: the helper window opens with the request and warns that WH FG has not confirmed the Dimension');
+  await w.saveDim('ok');w.fwdReqOpen();ok(!/ยังไม่ยืนยัน Dimension/.test($('reqWarn').textContent)&&/Approved/.test($('reqText').value)&&!/Not confirmed yet/.test($('reqText').value),'after WH FG approves: no warning, text says Approved');
+  $('reqText').value+='\nP.S. edited';let copied='';Object.defineProperty(w.navigator,'clipboard',{value:{writeText:async s=>{copied=s}},configurable:true});
+  await w.fwdReqCopy();ok(copied.endsWith('P.S. edited')&&/คัดลอกแล้ว/.test($('reqMsg').textContent),'copy sends the (editable) text to the clipboard');
   let printed='';w.open=()=>({document:{open(){},write(x){printed=x},close(){}}});w.fwdReqPrint();
   ok(/FORWARDER BOOKING REQUEST/.test(printed)&&printed.includes('H1')&&/Container Assignment/.test(printed)&&/Dimension/.test(printed)&&printed.includes(MODEL)&&printed.includes('110 × 100 × 120')&&/Round 1/.test(printed)&&!/yusen/i.test(printed),'print: A4 "Forwarder Booking Request" with Dimension, Order, Container Assignment');
   ok(/clcPrint\(\)/.test(printed),'print window has the Print / Save PDF button');
   // after a Slide: round 2 + re-booking wording
-  w.openBooking('H1');fillFwd({Name:'Forwarder A',ConfDate:sh(5),ConfTime:'10:00'});await w.saveFwd();w.openBooking('H1');$('bk_slideReason').value='customer asked';await w.slideBooking();
+  w.openBooking('H1');fillFwd({ConfDate:sh(5),ConfTime:'10:00'});await w.saveFwd();w.openBooking('H1');$('bk_slideReason').value='customer asked';await w.slideBooking();
   const q2=w.fwdReqData(plan3,day),t2=w.fwdReqText(q2);
   ok(q2.round===2&&q2.re&&/Round 2/.test(q2.subject)&&/RE-BOOKING \(round 2\)/.test(t2)&&t2.includes('customer asked')&&/Please advise the next available ETD PTM/.test(t2)&&t2.includes(w.dmy(sh(5))+' 10:00'),'after a pending Slide: round 2, RE-BOOKING paragraph with the previous schedule + reason, Forwarder asked to advise the date');
   w.openBooking('H1');set('slideDate',sh(9));set('slideTime','14:00');await w.slideBooking();
@@ -144,10 +144,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),TH=/[฀-๿]/;
   w.plans=[T1,T2,T3,T4,T5,T6];w.renderBooking();
   const row=id=>[...d.querySelectorAll('#bookTable tbody tr')].find(r=>r.textContent.includes(id)),cell=id=>row(id).children[8].textContent;
   ok([...d.querySelectorAll('#bookTable th')].map(x=>x.textContent).join('|').includes('Status vs Plan|Forwarder / Dimension|Slide history'),'Booking list has a "Forwarder / Dimension" column');
-  ok(/Dimension ยังไม่ยืนยัน/.test(cell('T1'))&&/ยังไม่ส่ง Booking Request/.test(cell('T1')),'T1: Dimension not confirmed · Booking Request not sent');
+  ok(/Dimension ยังไม่ยืนยัน/.test(cell('T1'))&&/ยังไม่ยืนยัน Schedule/.test(cell('T1')),'T1: Dimension not confirmed · Schedule not confirmed');
   ok(/Dimension OK/.test(cell('T2'))&&/รอ Forwarder ยืนยัน · รอบที่ 1/.test(cell('T2')),'T2: Dimension OK · waiting for the Forwarder (round 1)');
-  ok(/Dimension NG → Approved/.test(cell('T3'))&&/Forwarder ยืนยันแล้ว · รอบที่ 1/.test(cell('T3'))&&/ETD PTM/.test(cell('T3'))&&/BKT3/.test(cell('T3')),'T3: Dimension NG → Approved · confirmed, ETD PTM + Booking No. shown');
-  ok(/ต้องส่ง Booking Request ใหม่/.test(cell('T4')),'T4: after a Slide → new Booking Request needed');
+  ok(/Dimension NG → Approved/.test(cell('T3'))&&/Schedule ยืนยันแล้ว · รอบที่ 1/.test(cell('T3'))&&/ETD PTM/.test(cell('T3'))&&/BKT3/.test(cell('T3')),'T3: Dimension NG → Approved · confirmed, ETD PTM + Booking No. shown');
+  ok(/ต้องยืนยัน Schedule ใหม่/.test(cell('T4')),'T4: after a Slide → new Schedule confirmation needed');
   ok(cell('T5')==='-'&&cell('T6')==='-','Delivered / Cancelled plans with no Forwarder data: nothing shown ("-")');
   const flt=v=>{$('bkFwd').value=v;w.renderBooking();return [...d.querySelectorAll('#bookTable tbody tr')].map(r=>r.querySelector('td b').textContent).sort().join()};
   ok(flt('none')==='T1'&&flt('wait')==='T2'&&flt('ok')==='T3'&&flt('rebook')==='T4'&&flt('nodim')==='T1'&&flt('')==='T1,T2,T3,T4,T5,T6','filter: not sent / waiting / confirmed / new request needed / Dimension not confirmed');
@@ -156,10 +156,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),TH=/[฀-๿]/;
   w.plans=[T1,T2,T3,T4,T5,T6];
   const brow=id=>[...d.querySelectorAll('#deliveryBoard tr.brow')].find(r=>r.textContent.includes(id)),fw=id=>{const r=brow(id);return r?r.querySelector('.fwl'):null};
   w.setBoardDay(sh(5));
-  ok(fw('T1')&&/Dimension ยังไม่ยืนยัน/.test(fw('T1').textContent)&&/ยังไม่ส่ง Booking Request/.test(fw('T1').textContent),'Delivery Board: Dimension / Forwarder chips under the status of an open trip');
+  ok(fw('T1')&&/Dimension ยังไม่ยืนยัน/.test(fw('T1').textContent)&&/ยังไม่ยืนยัน Schedule/.test(fw('T1').textContent),'Delivery Board: Dimension / Forwarder chips under the status of an open trip');
   ok(brow('T5')===undefined||!fw('T5'),'…no chips for a Delivered plan without Forwarder data');
   w.setBoardDay(sh(2));
-  ok(fw('T3')&&/Forwarder ยืนยันแล้ว/.test(fw('T3').textContent)&&brow('T3').querySelector('.bst b').textContent.length>0,'Delivery Board: confirmed trip sits on its ETD day with its chips (status symbol unchanged)');
+  ok(fw('T3')&&/Schedule ยืนยันแล้ว/.test(fw('T3').textContent)&&brow('T3').querySelector('.bst b').textContent.length>0,'Delivery Board: confirmed trip sits on its ETD day with its chips (status symbol unchanged)');
   ok([...d.querySelectorAll('#deliveryBoard table.btable thead th')].length===8,'Delivery Board keeps its 8 columns');
 
   // =========================================================================================================== languages

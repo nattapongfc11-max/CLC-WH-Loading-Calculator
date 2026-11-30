@@ -128,7 +128,7 @@ window.savePlan=async function(){if(!signedUser)return alert('Please login');if(
     const prev=state.plans.find(x=>x.planId===p.planId);p.createdBy=prev?.createdBy||signedUser.id;
     const {error}=await cloud.from('shipment_plans').upsert(toPlan(p));if(error)return alert('Cloud save failed: '+error.message);
   }
-  p.updatedAt=new Date().toISOString();const i=state.plans.findIndex(x=>x.planId===p.planId);if(i>=0)state.plans[i]=p;else state.plans.unshift(p);renderAll();if(window.clcAfterPlanSaved)window.clcAfterPlanSaved(p);alert('Saved to Supabase Cloud · Plan ID '+p.planId+(planDay(p)?'\nแผนส่งแสดงใน Delivery Board วันที่ '+planDay(p)+(planDayIsEtd(p)?' (ETD PTM)':' (ไม่มี ETD PTM ใช้ Log Request Container Date)'):'')+'\nฟอร์มถูกเคลียร์เป็น New — เปิดแผนเดิมได้จาก Loading History');newPlan();};
+  p.updatedAt=new Date().toISOString();const i=state.plans.findIndex(x=>x.planId===p.planId);if(i>=0)state.plans[i]=p;else state.plans.unshift(p);renderAll();if(window.clcAfterPlanSaved)window.clcAfterPlanSaved(p);alert('Saved to Supabase Cloud · Plan ID '+p.planId+(planDay(p)?'\nแผนส่งแสดงใน Delivery Board วันที่ '+planDay(p)+(planDayIsEtd(p)?' (ETD PTM)':' ตาม Log Request Container Date · ยังไม่มี Logistics Confirm Schedule'):'\nไม่มี Log Request Container Date จึงยังไม่แสดงใน Delivery Board')+'\nฟอร์มถูกเคลียร์เป็น New — เปิดแผนเดิมได้จาก Loading History');newPlan();};
 window.deletePlan=async function(id){if(!canDeletePlan(id))return denyDelete();if(!confirm('Delete loading plan '+id+'?'))return;if(window.phCount&&window.phCount(id)>0){try{await window.clcPhotos.call('purge',{planId:id});}catch(e){if(!confirm('ลบรูปของแผนนี้ใน R2 ไม่สำเร็จ ('+e.message+')\nลบแผนต่อไปไหม? (ไฟล์รูปอาจค้างใน R2)'))return;}}const {error}=await cloud.from('shipment_plans').delete().eq('plan_id',id);if(error)return alert(error.message);state.plans=state.plans.filter(p=>p.planId!==id);renderAll();};
 window.savePart=async function(){if(!need('parts'))return;const p={};partFields.forEach(([k])=>p[k]=['qtyCarton','cartonW','cartonH','cartonD','cartonCBM','grossCarton','qtyPallet','palletW','palletH','palletD','palletCBM','grossPallet','netPC','netPallet'].includes(k)?num($('pf_'+k).value):$('pf_'+k).value);if(!p.model.trim())return alert('Model Code required');const {error}=await cloud.from('part_master').upsert(toPart(p));if(error)return alert(error.message);const i=state.parts.findIndex(x=>x.model===p.model);if(i>=0)state.parts[i]=p;else state.parts.push(p);closeModal('partModal');renderAll();};
 window.deletePart=async function(m){if(!can('parts.delete'))return denyDelete();if(!confirm('Delete '+m+'?'))return;const {error}=await cloud.from('part_master').delete().eq('model',m);if(error)return alert(error.message);state.parts=state.parts.filter(p=>p.model!==m);renderAll();};
@@ -147,7 +147,17 @@ window.clcAdmin={
  me(){return signedUser?signedUser.id:null},
  async listUsers(){const {data,error}=await cloud.rpc('admin_list_users');if(error)throw error;return data||[];},
  async saveUser(u){const {error}=await cloud.from('user_roles').upsert({user_id:u.user_id,email:u.email,role:u.role,perms:u.perms},{onConflict:'user_id'});if(error)throw error;},
- async removeUser(id){const {error}=await cloud.from('user_roles').delete().eq('user_id',id);if(error)throw error;}
+ async removeUser(id){const {error}=await cloud.from('user_roles').delete().eq('user_id',id);if(error)throw error;},
+ // "Create ID": the Edge Function "users" creates the (already confirmed) auth account and its role; only an admin session is accepted there.
+ async createUser(u){
+  const {data:{session}}=await cloud.auth.getSession();if(!session)throw new Error('Please sign in');
+  let r;try{r=await fetch(CLC_URL+'/functions/v1/users',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:CLC_KEY},body:JSON.stringify({action:'create',email:u.email,password:u.password,role:u.role,perms:u.perms})});}
+  catch(e){const er=new Error('ติดต่อฟังก์ชัน users ไม่ได้ — ยังไม่ได้ deploy Edge Function "users" ? (ดู README หัวข้อ Admin สร้าง ID)');er.code='unreachable';throw er;}
+  let j={};try{j=await r.json();}catch(e){}
+  if(r.status===404&&!j.error){const er=new Error('ยังไม่ได้ deploy Edge Function "users" (ดู README หัวข้อ Admin สร้าง ID)');er.code='not_deployed';throw er;}
+  if(!r.ok){const er=new Error(j.message||j.error||('HTTP '+r.status));er.status=r.status;er.code=j.error;throw er;}
+  return j;
+ }
 };
 window.init=async function(){document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));try{window.clcLegacyPlans=JSON.parse(localStorage.getItem('clcPlansV2')||'[]');}catch(e){window.clcLegacyPlans=[];}const {data:{session}}=await cloud.auth.getSession();await applySession(session);clcShowReturn();cloudChannel=cloud.channel('clc-live-sync').on('postgres_changes',{event:'*',schema:'public',table:'part_master'},()=>scheduleTableRefresh('part_master')).on('postgres_changes',{event:'*',schema:'public',table:'shipment_options'},()=>scheduleTableRefresh('shipment_options')).on('postgres_changes',{event:'*',schema:'public',table:'destination_ports'},()=>scheduleTableRefresh('destination_ports')).on('postgres_changes',{event:'*',schema:'public',table:'shipment_plans'},()=>scheduleTableRefresh('shipment_plans')).subscribe();cloud.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(event==='SIGNED_IN'&&session?.user?.id!==signedUser?.id))applySession(session);});};
 window.init();

@@ -64,7 +64,7 @@ setTimeout(async()=>{
    ok(w.eval('BOARD.day')===far&&d.querySelector('#deliveryBoard tr.newrow')&&/NEW1/.test(d.querySelector('#deliveryBoard tr.newrow').textContent),'after saving, the board jumps to the plan day and marks the row as new');
    ok(d.getElementById('clcToast').classList.contains('show')&&d.getElementById('clcToast').textContent.includes(far)&&d.getElementById('clcToastBtn'),'toast says where the plan is, with a button to the board');
    w.setBoardDay(day);ok(!d.querySelector('#deliveryBoard tr.newrow'),'highlight is cleared when the user changes day');
-   const nodate=mk('NODATE','10:00',{requestDate:''});w.clcAfterPlanSaved(nodate);ok(/ไม่มี FG Ship Container Date \(ETD PTM\)/.test(d.getElementById('clcToast').textContent),'plan without request date: user is told why it is not on the board');
+   const nodate=mk('NODATE','10:00',{requestDate:''});w.clcAfterPlanSaved(nodate);ok(/ไม่มี Log Request Container Date/.test(d.getElementById("clcToast").textContent),'plan without request date: user is told why it is not on the board');
    w.plans=w.plans.filter(x=>x.planId!=='NEW1');w.renderDeliveryBoard();}
   // booking flow
   let saved=null;w.savePlanRecord=async p=>{saved=JSON.parse(JSON.stringify(p));return true};

@@ -13,6 +13,8 @@ CLC – Container Loading Calculator for Logistics and Warehouse (Pioneer Manufa
 | Part & Packing Master | Add / edit / delete part and packing data |
 | Destination-Port | Destination–port pairs and dropdown options |
 | Loading History | Search, date filter, open/edit, delete saved plans |
+| WH FG · Dimension *(v3.10)* | WH FG confirms the Dimension (Simulate Container) of each open plan: OK · Approve, or NG · Re-calculate → Approve, with the Preparation and Confirm Dimension symbols |
+| Logistics · Schedule *(v3.10)* | Logistics types what the Forwarder confirmed by e-mail (ETD PTM Date / Time, Carrier Name, Booking No., Invoice No., Ref No.) in the plan's row and presses Confirm = **Logistics Confirm Schedule** |
 
 ## Confirmed rules
 Pallet 110 × 110 cm · pallet (skid) 13 cm high, 7 kg · target height 125 cm (120–130 cm acceptable) · cartons placed 0° / 90° (a layer may overhang the pallet by 6 cm in total = 3 cm each side) · layer 1 filled before layer 2 · full layers hold cartons of one height, leftover layers may mix cartons up to 8 cm apart in height (the layer is as high as its tallest carton) · pallet tare 7 kg per **physical** pallet (a Mix group = 1 pallet).
@@ -188,6 +190,24 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 - Test `tests/dates.test.js` scans every page, dashboard grouping, Booking dialog and print document in Standard / English / 日本語 and fails if any `yyyy-mm-dd` is still visible.
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
+
+## v3.10 – two working pages, Shipment Information without ETD / time, Admin "สร้าง ID", sortable tables
+
+1. **Shipment Information** no longer asks for *FG Ship Container Date (ETD PTM)* or *Delivery Time*: the schedule is the ETD PTM of the **Logistics Confirm Schedule** (v3.9 derivation). Plans saved by older versions keep their stored `etd` / `delivery_time`; a plan without a confirmed schedule is shown on the Delivery Board by its *Log Request Container Date*, and the Plan ID date part of a new plan follows that date.
+2. **Page `WH FG · ยืนยัน Dimension (Simulate Container)`** – Plan ID · Request Date · Destination-Port · Port · Type · Models · Pallet · Last updated · Status (Preparation) · Status (Confirm Dimension). The result is chosen in the row (same value as the Delivery Booking dialog), with symbols and a legend; Delivered / Cancel plans are hidden unless ticked; needs plans.slide / plans.edit to change (view only otherwise).
+3. **"Forwarder Booking Request" block removed** from the Delivery Booking dialog (Forwarder Name (optional), Booking Request date). A round no longer stores a Forwarder name (`forwarder:''`; Booking Request date = the day the round was confirmed); names already stored are kept as they are. *Forwarder Performance* groups by the stored Forwarder name, else by **Carrier Name**. The ✉ e-mail text helper is still available (button *✉ สร้างข้อความ Booking Request*, now in a small window).
+4. **Page `Logistics · ยืนยัน Schedule Delivery (Logistics Confirm Schedule)`** – Plan ID · Request Date · Destination-Port · Port · Type · ETD PTM Date · ETD PTM Time · Carrier Name · Booking No. · Invoice No. · Ref No. · Last updated · Status (Confirm Dimension) · Status (Confirm Schedule). Type in the row, press **Confirm** (needs *ETD PTM Date*): it saves the same round as the Delivery Booking dialog (a pending Slide takes its new date from it), and the Delivery Board follows. What is typed is kept while the table refreshes. The Logistics Confirm Schedule fields also stay in the Delivery Booking dialog as a second entry point.
+5. **Admin สร้าง ID (Create ID)** – Users page → **＋ สร้าง ID**: e-mail + temporary password (type one or press *Random*) + role. The account is created already confirmed (no confirmation e-mail) with the role's default permissions, so the person can sign in at once; adjust the permissions afterwards with *สิทธิ์*. Only an admin can do it, the password is never logged or shown again, and an account whose role cannot be saved is removed again. The app has no "change password" screen yet, so the temporary password stays until an admin resets it in Supabase.
+6. **Sortable table headers** – click a header to sort, click again to reverse (▲ / ▼); default = **Plan ID high → low**. Applies to Delivery Booking, Loading History, WH FG · Dimension and Logistics · Schedule (numbers are compared as numbers). Other tables keep their order. *Last updated* is shown in Bangkok time.
+
+### Admin สร้าง ID – one-time setup (Edge Function `users`)
+Creating an auth user needs the Supabase *service-role* key, which must never be in the browser. The function `supabase/functions/users` keeps it on the server: it first checks that the caller is an **admin** (their own JWT), creates the account with `auth.admin.createUser(... email_confirm: true)` and writes `user_roles` **as the caller** (so the database guards stay in force). `SUPABASE_SERVICE_ROLE_KEY` is provided by Supabase automatically – **no secret has to be created**.
+```
+supabase functions deploy users --no-verify-jwt --project-ref <project-ref>
+```
+(`--no-verify-jwt`, same as `photos`: the function verifies the caller itself.) Optional secret `ALLOWED_ORIGINS`. Until it is deployed the button shows “ยังไม่ได้ deploy Edge Function "users"” and nothing else is affected. Tests: `tests/createuser.test.js` (handler with in-memory fakes, the page, the client call, languages).
+
+No database migration in v3.10. Tests: `tests/pages310.test.js` (new: both pages, sorting, Shipment Information), `tests/createuser.test.js` (new); `planid`, `logistics`, `dates`, `delivery`, `smoke`, `forwarder`, `flow39` updated for the removed inputs / fields.
 
 ## v3.9 – the confirmed ETD PTM is the schedule, Slide without double entry, Booking Request helper
 

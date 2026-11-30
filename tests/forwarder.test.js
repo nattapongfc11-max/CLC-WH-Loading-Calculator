@@ -1,4 +1,4 @@
-// v3.8: Forwarder booking (generic Forwarder, no company default) · WH FG dimension approval · Slide = Forwarder Booking Request again ·
+// v3.8 (updated for v3.10): Forwarder booking (generic Forwarder, no company default) · WH FG dimension approval · Slide = Forwarder Booking Request again ·
 // Cancel = process ends + Forwarder Performance record.  The Forwarder is an external company that only e-mails Logistics.
 const {JSDOM}=require('jsdom');const fs=require('fs');const path=require('path');
 const root=path.join(__dirname,'..');
@@ -21,30 +21,30 @@ const full=(date,time)=>({containerNo:'ABCD1234567',sealNo:'S1',loadingBy:'A',lo
   const day=w.localDay(),$=id=>d.getElementById(id),set=(k,v)=>{$('bk_'+k).value=v};
   const P=(id,extra)=>Object.assign({planId:id,requestDate:day,etd:day,deliveryTime:'23:59',destination:'X',port:'Y',shipBy:'Sea',summary:{pallets:2,gross:500,cbm:3}},extra||{});
   const fillFwd=o=>{Object.keys(o).forEach(k=>set('fwd'+k,o[k]))};
+  const BLANK={Carrier:'',BookingNo:'',InvoiceNo:'',RefNo:'',ConfDate:'',ConfTime:'',Remark:''};
 
   // ---- 1. the form: generic terms, the eight Logistics Confirm Schedule fields, nothing prefilled ----
   w.plans=[P('F1')];const p=w.plans[0];const etd0=p.etd,time0=p.deliveryTime;w.openBooking('F1');
   const labels=[...d.querySelectorAll('#bookModal label')].map(l=>l.textContent.trim());
-  ok(['ETD PTM Date','ETD PTM Time','Carrier Name','Booking No.','Invoice No.','Ref No.','Booking Request','Remark'].every(x=>labels.includes(x)),'Logistics Confirm Schedule fields present: ETD PTM Date / Time, Carrier Name, Booking No., Invoice No., Ref No., Booking Request, Remark');
+  ok(['ETD PTM Date','ETD PTM Time','Carrier Name','Booking No.','Invoice No.','Ref No.','Remark'].every(x=>labels.includes(x)),'Logistics Confirm Schedule fields present: ETD PTM Date / Time, Carrier Name, Booking No., Invoice No., Ref No., Remark');
+  ok(!labels.some(x=>/Forwarder Name|Booking Request/.test(x))&&!$('bk_fwdName')&&!$('bk_fwdReqDate')&&!$('dl_fwdName')&&!$('bkReqBox'),'v3.10: no "Forwarder Name (optional)" / "Booking Request" fields and no Forwarder Booking Request block in the booking dialog');
   const heads=[...d.querySelectorAll('#bookModal .section')].map(x=>x.textContent.trim()).join(' | ');
-  ok(/Forwarder Booking Request/.test(heads)&&/Logistics Confirm Schedule/.test(heads),'section headings: "Forwarder Booking Request" and "Logistics Confirm Schedule"');
-  ok($('bk_fwdName').value===''&&$('dl_fwdName').children.length===0&&!/[A-Za-z]{4,} ?(Line|Logistics|Lines)/i.test($('bk_fwdName').placeholder)&&/optional/i.test($('bk_fwdName').placeholder),'Forwarder Name is NOT prefilled, no suggestions without history, placeholder says "optional"');
-  ok(/optional/i.test(labels.find(x=>/Forwarder Name/.test(x))||''),'Forwarder Name label says optional');
-  ok(/ยังไม่มี Forwarder Booking Request/.test($('bkFwdState').textContent)&&$('bkFwdHead').textContent==='Forwarder Booking Request','state before the first round');
-  ok($('bk_fwdReqDate').value===day,'Booking Request date defaults to today (not a company default)');
+  ok(/Logistics Confirm Schedule/.test(heads)&&!/Forwarder Booking Request/.test(heads),'section heading: "Logistics Confirm Schedule" (the "Forwarder Booking Request" heading is gone)');
+  ok(/ยังไม่ยืนยัน Schedule/.test($('bkFwdState').textContent)&&$('bkFwdHead').textContent==='Logistics Confirm Schedule','state before the first round');
   ok(/อีเมลเท่านั้น \(ไม่มี Login \/ ไม่เชื่อม API\)/.test($('bookModal').textContent),'dialog says: Forwarder replies by e-mail only, no login, no API');
+  ok(!!d.querySelector('#bookModal button[onclick^="fwdReqOpen"]'),'the e-mail helper (Booking Request text) is still reachable from the dialog');
 
   // ---- 2. saving: Forwarder name optional, nothing else required ----
-  fillFwd({Name:'',Carrier:'',BookingNo:'',ConfTime:'10:30',ConfDate:''});await w.saveFwd();
+  fillFwd({Carrier:'',BookingNo:'',ConfTime:'10:30',ConfDate:''});await w.saveFwd();
   ok(alerts.some(a=>/ETD PTM Date/.test(a))&&saved===null,'ETD PTM Time without ETD PTM Date is refused');
-  fillFwd({ConfTime:'',Name:''});await w.saveFwd();
-  ok(saved&&saved.fwd.length===1&&saved.fwd[0].forwarder===''&&!alerts.some(a=>/ชื่อ Forwarder/.test(a)),'a round can be saved WITHOUT any Forwarder name');
-  fillFwd({Name:' Forwarder A ',Carrier:'Carrier X',BookingNo:' bk 12345 ',InvoiceNo:'INV-9',RefNo:'R-1',ReqDate:day,ConfDate:day,ConfTime:'10:30',Remark:'40HC'});await w.saveFwd();
+  fillFwd({ConfTime:''});await w.saveFwd();
+  ok(saved&&saved.fwd.length===1&&saved.fwd[0].forwarder===''&&saved.fwd[0].reqDate===day&&!alerts.some(a=>/ชื่อ Forwarder/.test(a)),'a round can be saved with nothing but the date/time: no Forwarder name is asked, Booking Request date = today automatically');
+  fillFwd({Carrier:'Carrier X',BookingNo:' bk 12345 ',InvoiceNo:'INV-9',RefNo:'R-1',ConfDate:day,ConfTime:'10:30',Remark:'40HC'});await w.saveFwd();
   const r1=saved.fwd[0];
-  ok(saved.fwd.length===1&&r1.round===1&&r1.forwarder==='Forwarder A'&&r1.carrier==='Carrier X'&&r1.bookingNo==='BK12345'&&r1.invoiceNo==='INV-9'&&r1.refNo==='R-1'&&r1.reqDate===day&&r1.confDate===day&&r1.confTime==='10:30'&&r1.remark==='40HC','round saved with all fields (free-text name, Booking No. upper-cased without spaces, Invoice No.)');
-  ok(saved.etd===etd0&&saved.deliveryTime===time0&&saved.requestDate===day,'ETD PTM Date/Time of the Logistics Confirm Schedule does NOT overwrite the plan ETD / delivery time (original date stays the KPI baseline)');
+  ok(saved.fwd.length===1&&r1.round===1&&r1.forwarder===''&&r1.carrier==='Carrier X'&&r1.bookingNo==='BK12345'&&r1.invoiceNo==='INV-9'&&r1.refNo==='R-1'&&r1.reqDate===day&&r1.confDate===day&&r1.confTime==='10:30'&&r1.remark==='40HC','round saved with all fields (Carrier Name, Booking No. upper-cased without spaces, Invoice No.)');
+  ok(saved.etd===etd0&&saved.deliveryTime===time0&&saved.requestDate===day,'ETD PTM Date/Time of the Logistics Confirm Schedule does NOT overwrite the stored plan etd / delivery time (the schedule is DERIVED from the first round)');
   ok(/Logistics Confirm Schedule แล้ว/.test($('bkFwdState').textContent)&&/ETD PTM/.test($('bkFwdState').textContent)&&!w.needRebook(p),'state: Logistics Confirm Schedule recorded');
-  ok($('bkFwdHead').textContent==='Forwarder Booking Request · รอบที่ 1'&&/Forwarder Booking History/.test($('bkFwdHist').textContent),'header shows the round; "Forwarder Booking History" lists it');
+  ok($('bkFwdHead').textContent==='Logistics Confirm Schedule · รอบที่ 1'&&/Forwarder Booking History/.test($('bkFwdHist').textContent),'header shows the round; "Forwarder Booking History" lists it');
   ok($('bk_invoiceNo').value==='INV-9','Invoice No. from the Logistics Confirm Schedule is offered in the delivery section while that one is empty');
   set('invoiceNo','MANUAL-1');w.bkFwdRender(p);ok($('bk_invoiceNo').value==='MANUAL-1','…but never overwrites an Invoice No. already typed there');
   set('fwdBookingNo','BK-777');await w.saveFwd();
@@ -63,32 +63,32 @@ const full=(date,time)=>({containerNo:'ABCD1234567',sealNo:'S1',loadingBy:'A',lo
   await sleep(8);
   w.openBooking('F1');set('slideDate',w.shiftDay(day,2));set('slideTime','09:00');set('slideReason','schedule changed by the Forwarder');await w.slideBooking();
   const sl=saved.slides[0];
-  ok(sl.fwd&&sl.fwd.forwarder==='Forwarder A'&&sl.fwd.bookingNo==='BK-777'&&sl.fwd.round===1,'Slide record keeps the Forwarder / Booking No. / round it slid from');
+  ok(sl.fwd&&sl.fwd.carrier==='Carrier X'&&sl.fwd.bookingNo==='BK-777'&&sl.fwd.round===1,'Slide record keeps the Carrier / Booking No. / round it slid from');
   ok(w.needRebook(p)===true&&/ต้องส่ง Forwarder Booking Request ใหม่/.test(w.delivInfo(p).label)&&/ต้องส่ง Forwarder Booking Request ใหม่/.test(w.boardStatus(p).sub),'after Slide: Booking list chip + Delivery Board ask for a new Forwarder Booking Request');
   w.openBooking('F1');
-  ok(/ต้องส่ง Forwarder Booking Request ใหม่/.test($('bkFwdState').textContent)&&$('bkFwdHead').textContent==='Forwarder Booking Request · รอบที่ 2','dialog: round 2 waits for a new request');
-  ok(['Name','Carrier','BookingNo','InvoiceNo','RefNo','ConfDate','ConfTime','Remark'].every(k=>$('bk_fwd'+k).value===''),'round 2 form is blank: nothing is carried over or assumed (round 1 stays visible in the history)');
-  ok($('dl_fwdName').innerHTML.includes('Forwarder A'),'earlier names are offered as suggestions only');
-  fillFwd({Name:'Forwarder B',BookingNo:'BK-2',ConfDate:w.shiftDay(day,2),ConfTime:'09:00'});await w.saveFwd();
-  ok(saved.fwd.length===2&&saved.fwd[1].round===2&&saved.fwd[1].forwarder==='Forwarder B'&&saved.fwd[0].bookingNo==='BK-777'&&saved.fwd[0].forwarder==='Forwarder A','new round appended; round 1 untouched (the Forwarder may change)');
-  ok(!w.needRebook(p)&&/รอบที่ 1: <b>Forwarder A<\/b>/.test($('bkFwdHist').innerHTML)&&/รอบที่ 2: <b>Forwarder B<\/b>/.test($('bkFwdHist').innerHTML),'history lists both rounds');
+  ok(/ต้องยืนยัน Schedule ใหม่/.test($('bkFwdState').textContent)&&/ส่ง Forwarder Booking Request ใหม่ทางอีเมล/.test($('bkFwdState').textContent)&&$('bkFwdHead').textContent==='Logistics Confirm Schedule · รอบที่ 2','dialog: round 2 waits for a new Logistics Confirm Schedule (and a new e-mail request)');
+  ok(['Carrier','BookingNo','InvoiceNo','RefNo','ConfDate','ConfTime','Remark'].every(k=>$('bk_fwd'+k).value===''),'round 2 form is blank: nothing is carried over or assumed (round 1 stays visible in the history)');
+  fillFwd({Carrier:'Carrier Y',BookingNo:'BK-2',ConfDate:w.shiftDay(day,2),ConfTime:'09:00'});await w.saveFwd();
+  ok(saved.fwd.length===2&&saved.fwd[1].round===2&&saved.fwd[1].carrier==='Carrier Y'&&saved.fwd[0].bookingNo==='BK-777'&&saved.fwd[0].carrier==='Carrier X','new round appended; round 1 untouched (the carrier may change)');
+  ok(!w.needRebook(p)&&/รอบที่ 1: Carrier Carrier X/.test($('bkFwdHist').innerHTML)&&/รอบที่ 2: Carrier Carrier Y/.test($('bkFwdHist').innerHTML),'history lists both rounds');
 
   // ---- 5. Cancel: the process ends, the Forwarder stays on the record ----
   await w.cancelBooking();
-  ok(saved.cancel&&saved.cancel.fwd&&saved.cancel.fwd.forwarder==='Forwarder B'&&saved.cancel.fwd.bookingNo==='BK-2','Cancel record keeps Forwarder / Booking No. (Forwarder Performance)');
+  ok(saved.cancel&&saved.cancel.fwd&&saved.cancel.fwd.carrier==='Carrier Y'&&saved.cancel.fwd.bookingNo==='BK-2','Cancel record keeps Carrier / Booking No. (Forwarder Performance)');
   w.openBooking('F1');alerts.length=0;await w.saveFwd();
-  ok(alerts.some(a=>/Cancel แล้ว/.test(a)&&/Forwarder Booking Request/.test(a)),'after Cancel no new round (process ended; Re-open first)');
-  ok(/Forwarder Forwarder B/.test($('bkState').textContent),'booking dialog shows the Forwarder on the Cancel line');
+  ok(alerts.some(a=>/Cancel แล้ว/.test(a)),'after Cancel no new round (process ended; Re-open first)');
+  ok(/Forwarder Carrier Y/.test($('bkState').textContent),'booking dialog shows the Forwarder / Carrier on the Cancel line');
 
   // ---- 6. historical Forwarder records are preserved exactly as stored ----
   const legacy=P('LEG',{fwd:[{round:1,forwarder:'Yusen',carrier:'ONE',bookingNo:'Y-OLD',refNo:'R',reqDate:day,confDate:day,confTime:'08:00',remark:'old',at:'2026-01-01T00:00:00.000Z'}]});
   const legJson=JSON.stringify(legacy);w.plans=[legacy,P('F2',{fwd:[{round:1,forwarder:'Forwarder A'}]}),P('F3',{fwd:[{round:1,forwarder:'forwarder a'}]}),P('F4',{fwd:[{round:1,forwarder:'Forwarder B'}]})];
   w.openBooking('LEG');
   ok(JSON.stringify(legacy)===legJson,'opening / rendering a historical record does not change it');
-  ok(/<b>Yusen<\/b>/.test($('bkFwdHist').innerHTML)&&/Booking No\. Y-OLD/.test($('bkFwdHist').innerHTML)&&$('bk_fwdName').value==='Yusen'&&$('bk_fwdBookingNo').value==='Y-OLD','historical name / Booking No. still shown and editable as stored (old rounds without Invoice No. are fine)');
-  ok([...$('dl_fwdName').children].map(o=>o.value).join(',')==='Forwarder A,Forwarder B,Yusen','suggestions = names already in the data, most used first (historical names included, none hardcoded): '+[...$('dl_fwdName').children].map(o=>o.value).join(','));
-  w.renderMgmtPerf();
-  ok(JSON.stringify(legacy)===legJson&&/Yusen/.test($('mgmtFwd').textContent),'Forwarder Performance keeps the historical name as stored');
+  ok(/<b>Yusen<\/b>/.test($('bkFwdHist').innerHTML)&&/Booking No\. Y-OLD/.test($('bkFwdHist').innerHTML)&&$('bk_fwdCarrier').value==='ONE'&&$('bk_fwdBookingNo').value==='Y-OLD','historical name still shown in the history and the Booking No. editable as stored (old rounds without Invoice No. are fine)');
+  fillFwd({Remark:'edited'});const mem=saved;await w.saveFwd();
+  ok(saved&&saved.fwd[0].forwarder==='Yusen'&&saved.fwd[0].reqDate===day&&saved.fwd[0].remark==='edited','editing an old round keeps the stored Forwarder name and Booking Request date (not blanked, not overwritten)');
+  const legJson2=JSON.stringify(legacy);w.renderMgmtPerf();
+  ok(JSON.stringify(legacy)===legJson2&&/Yusen/.test($('mgmtFwd').textContent),'Forwarder Performance keeps the historical name as stored');
 
   // ---- 7. legacy plans without Forwarder data behave exactly as before ----
   const old=P('OLD',{slides:[{fromDate:day,fromTime:'23:59',toDate:w.shiftDay(day,1),toTime:'08:00',at:'2026-01-01T00:00:00.000Z'}]});
@@ -114,6 +114,9 @@ const full=(date,time)=>({containerNo:'ABCD1234567',sealNo:'S1',loadingBy:'A',lo
   const log=[...tb[1].querySelectorAll('tbody tr')].map(tr=>[...tr.children].map(c=>c.textContent));
   ok(log.length===4&&log[0][1]==='M3'&&log[0][4]==='Cancel'&&log[0][2]==='forwarder a'&&log[0][3]==='A3','Slide / Cancel log: newest first, the Cancel row keeps Forwarder + Booking No. as typed -> '+JSON.stringify(log[0]));
   ok(log.some(x=>x[1]==='M2'&&x[4]==='Slide'&&x[2]==='Forwarder A'&&x[3]==='A2'&&/vessel full/.test(x[6]))&&log.some(x=>x[1]==='M5'&&x[2]===NONE),'log: each Slide is attributed to the Forwarder booked in the round that slid (or "no name")');
+  w.plans=[P('C1',{fwd:[r(1,'','C1',{carrier:'Carrier Z'})]}),P('C2',{fwd:[r(1,'','C2',{carrier:'carrier z'})]})];w.renderMgmtPerf();
+  const rowsC=[...d.querySelectorAll('#mgmtFwd table')[0].querySelectorAll('tbody tr')].map(tr=>[...tr.children].map(c=>c.textContent));
+  ok(rowsC.some(x=>x[0]==='Carrier Z'&&x[1]==='2')&&/Forwarder \/ Carrier/.test($('mgmtFwd').textContent),'v3.10: no Forwarder name is asked any more -> Forwarder Performance groups by the stored Forwarder name, else by Carrier Name (case-insensitive); header "Forwarder / Carrier"');
   w.plans=[];w.renderMgmtPerf();ok(/ยังไม่มีข้อมูล Forwarder/.test($('mgmtFwd').textContent),'no data: friendly empty message');
 
   // ---- 9. the Forwarder is NOT a CLC user: no Forwarder role / login / API ----
