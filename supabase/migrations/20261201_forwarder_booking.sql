@@ -1,5 +1,5 @@
--- CLC Warehouse: Forwarder booking (Yusen etc.) and WH FG dimension approval.
--- Both live in the plan payload: fwd = [ {round, forwarder, carrier, bookingNo, refNo, reqDate, confDate, confTime, remark} ... ] (one entry per Booking round),
+-- CLC Warehouse: Forwarder booking (any Forwarder - an external company that only e-mails Logistics) and WH FG dimension approval.
+-- Both live in the plan payload: fwd = [ {round, forwarder (optional free text), carrier, bookingNo, invoiceNo, refNo, reqDate, confDate (ETD PTM Date), confTime (ETD PTM Time), remark} ... ] (one entry per Forwarder Booking Request round),
 -- dimApproval = { result: 'ok' | 'ng', at }.  A Logistics user (plans.slide, no plans.edit) can only write the plan through plan_delivery_update(),
 -- so the allowed key list of that function gets 'fwd' and 'dimApproval' (nothing else changes: same checks, same security definer / search_path).
 -- Run AFTER 20261127_plans_slide_permission.sql. Rollback: 20261201_forwarder_booking_rollback.sql.
