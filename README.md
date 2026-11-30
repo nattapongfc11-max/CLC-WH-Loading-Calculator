@@ -189,20 +189,25 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
-## v3.7 – Forwarder booking, Slide = book again, Cancel = performance record
+## v3.8 – Forwarder booking (generic Forwarder), Slide = new Forwarder Booking Request, Cancel = performance record
 
 The real on-site route (from `Flow_Program.drawio`, confirmed with the shop floor):
 1. **Logistics Key Data** → Shipment Information, Shipment Model Order, Pallet Allocation from the Master.
 2. **WH FG confirms the Dimension** (Simulate Container): **OK → Approve**, or **NG → Re-calculate → Approve** — there is *no* second check after a re-calculation (recorded only, never a loop).
-3. **Booking Request to the Forwarder (Yusen)** → the Forwarder confirms the schedule → Logistics records it in CLC (Carrier, Booking No., Ref No., ETD, Remark).
+3. **Forwarder Booking Request** (by e-mail) → **Forwarder Confirm Schedule** (the Forwarder's e-mail reply) → **Logistics Confirm Schedule**: Logistics types the confirmed information into CLC by hand.
 4. **Warehouse**: Prepare part → Delivered Complete.
-5. **Slide → back to step 3** (the Forwarder has to be booked again: a new *round*). **Cancel → the process ends**, but the record is kept for Forwarder performance.
+5. **Slide → back to step 3** (a new *round* of Forwarder Booking Request). **Cancel → the process ends**, but the record is kept for Forwarder Performance.
 
-What the app does now (Delivery Booking dialog, plan payload only — no table change):
+**The Forwarder is an external service provider, not a CLC user.** It talks to Logistics by e-mail only — there is no Forwarder login / role and no Forwarder API. No company name is hardcoded, prefilled or required anywhere: *Forwarder Name* is optional free text; its suggestion list is built from the names already typed in saved plans.
+
+Delivery Booking dialog (plan payload only — no table change):
 - **WH FG · Dimension**: OK / NG · Re-calculate → Approve (`dimApproval`).
-- **Forwarder Booking · round N** (`fwd[]`): Forwarder (default Yusen), Carrier Name, Booking No., Ref No., Booking Request date, Forwarder Confirm Schedule (date / time), Remark. After a **Slide** the dialog opens a blank **round N+1** (Forwarder / Carrier carried over) and the Booking list + Delivery Board show *ต้อง Booking Forwarder ใหม่*. Plans without any Forwarder data behave exactly as before.
-- **Slide / Cancel records keep the Forwarder** (round, Forwarder, Carrier, Booking No.).
-- **Management Overview › Forwarder Performance**: Trips / Delivered / On time / Delay / Slide (times) / Re-booking / Cancel / Outstanding / On plan % per Forwarder, plus a **Slide / Cancel Log** (date, plan, Forwarder, Booking No., event, detail, reason). Trips, Delivered, On time and Delay count by the Forwarder of the latest round; Slide by the Forwarder booked in the round that was slid; Cancel by the Forwarder on the Cancel record.
+- **Forwarder Booking Request · round N** (`fwd[]`): Forwarder Name (optional), Booking Request (date).
+- **Logistics Confirm Schedule**: ETD PTM Date, ETD PTM Time, Carrier Name, Booking No., Invoice No., Ref No., Remark. These are stored on the round only — they never overwrite the plan's ETD / delivery time, which stay the original booking baseline for the On-plan KPI. The Invoice No. is offered in the delivery section while that field is still empty.
+- **Forwarder Booking History**: every round, as typed. After a **Slide** the dialog opens a blank round N+1 (nothing carried over) and the Booking list / Delivery Board show *ต้องส่ง Forwarder Booking Request ใหม่*. Plans without Forwarder data behave exactly as before.
+- **Slide / Cancel records keep the Forwarder** (round, name, Carrier, Booking No.).
+- **Management Overview › Forwarder Performance**: Trips / Delivered / On time / Delay / Slide (times) / Re-booking / Cancel / Outstanding / On plan % per Forwarder name (case-insensitive; plans without a name share one row), plus a **Slide / Cancel Log**. Trips, Delivered, On time and Delay count by the Forwarder of the latest round; Slide by the Forwarder of the round that was slid; Cancel by the Forwarder on the Cancel record.
+- Existing Forwarder records are never rewritten or renamed by the app; saved rounds without *Invoice No.* (v3.7 data) keep working.
 
 **Database (run once, by the project owner — Logistics users write plans only through `plan_delivery_update()`, which refuses unknown keys):**
 `supabase/migrations/20261201_forwarder_booking.sql` (rollback: `…_rollback.sql`) adds `fwd` and `dimApproval` to the keys that function accepts. The app can be deployed before or after it: Slide / Cancel / Booking never depend on it (the app only sends the new keys when a plan has them); until it is run, a *Logistics* user saving Forwarder data gets a clear message. Admin / Warehouse (`plans.edit`) save the whole plan and are not affected.
