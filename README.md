@@ -189,6 +189,24 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.7 – Forwarder booking, Slide = book again, Cancel = performance record
+
+The real on-site route (from `Flow_Program.drawio`, confirmed with the shop floor):
+1. **Logistics Key Data** → Shipment Information, Shipment Model Order, Pallet Allocation from the Master.
+2. **WH FG confirms the Dimension** (Simulate Container): **OK → Approve**, or **NG → Re-calculate → Approve** — there is *no* second check after a re-calculation (recorded only, never a loop).
+3. **Booking Request to the Forwarder (Yusen)** → the Forwarder confirms the schedule → Logistics records it in CLC (Carrier, Booking No., Ref No., ETD, Remark).
+4. **Warehouse**: Prepare part → Delivered Complete.
+5. **Slide → back to step 3** (the Forwarder has to be booked again: a new *round*). **Cancel → the process ends**, but the record is kept for Forwarder performance.
+
+What the app does now (Delivery Booking dialog, plan payload only — no table change):
+- **WH FG · Dimension**: OK / NG · Re-calculate → Approve (`dimApproval`).
+- **Forwarder Booking · round N** (`fwd[]`): Forwarder (default Yusen), Carrier Name, Booking No., Ref No., Booking Request date, Forwarder Confirm Schedule (date / time), Remark. After a **Slide** the dialog opens a blank **round N+1** (Forwarder / Carrier carried over) and the Booking list + Delivery Board show *ต้อง Booking Forwarder ใหม่*. Plans without any Forwarder data behave exactly as before.
+- **Slide / Cancel records keep the Forwarder** (round, Forwarder, Carrier, Booking No.).
+- **Management Overview › Forwarder Performance**: Trips / Delivered / On time / Delay / Slide (times) / Re-booking / Cancel / Outstanding / On plan % per Forwarder, plus a **Slide / Cancel Log** (date, plan, Forwarder, Booking No., event, detail, reason). Trips, Delivered, On time and Delay count by the Forwarder of the latest round; Slide by the Forwarder booked in the round that was slid; Cancel by the Forwarder on the Cancel record.
+
+**Database (run once, by the project owner — Logistics users write plans only through `plan_delivery_update()`, which refuses unknown keys):**
+`supabase/migrations/20261201_forwarder_booking.sql` (rollback: `…_rollback.sql`) adds `fwd` and `dimApproval` to the keys that function accepts. The app can be deployed before or after it: Slide / Cancel / Booking never depend on it (the app only sends the new keys when a plan has them); until it is run, a *Logistics* user saving Forwarder data gets a clear message. Admin / Warehouse (`plans.edit`) save the whole plan and are not affected.
+
 ## v3.6.1 – Create account / e-mail confirmation
 
 What was wrong (found from the Supabase Auth logs):

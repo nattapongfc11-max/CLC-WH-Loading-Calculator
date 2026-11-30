@@ -106,10 +106,12 @@ fillSelects();$('modelList').innerHTML=modelListHtml();renderAll();$('connection
 // Slide / Cancel / Booking / preparation status. plans.edit = save the whole plan (as before); plans.slide only = the database function plan_delivery_update,
 // which accepts nothing but booking / slides / cancel / prep / photoReq (everything else of the plan stays untouched).
 const DELIVERY_KEYS=['booking','slides','cancel','prep','photoReq'];
+// Forwarder booking rounds + WH FG dimension approval (migration 20261201_forwarder_booking.sql): sent only when the plan has them, so Slide / Cancel / Booking never depend on the migration.
+const DELIVERY_KEYS_OPT=['fwd','dimApproval'];
 async function saveDeliveryFields(p){
-  const patch={};DELIVERY_KEYS.forEach(k=>{patch[k]=p[k]===undefined?null:p[k]});
+  const patch={};DELIVERY_KEYS.forEach(k=>{patch[k]=p[k]===undefined?null:p[k]});DELIVERY_KEYS_OPT.forEach(k=>{if(p[k]!==undefined)patch[k]=p[k]});
   const {error}=await cloud.rpc('plan_delivery_update',{p_plan_id:p.planId,p_patch:patch});
-  if(error){alert('Cloud save failed: '+error.message+(/plan_delivery_update|function/i.test(error.message)?'\nยังไม่ได้รัน migration 20261127_plans_slide_permission.sql ?':''));return false}
+  if(error){alert('Cloud save failed: '+error.message+(/can not be changed with plans\.slide/i.test(error.message)&&/fwd|dimApproval/.test(error.message)?'\nยังไม่ได้รัน migration 20261201_forwarder_booking.sql ?':/plan_delivery_update|function/i.test(error.message)?'\nยังไม่ได้รัน migration 20261127_plans_slide_permission.sql ?':''));return false}
   const i=state.plans.findIndex(x=>x.planId===p.planId);if(i>=0)state.plans[i]=p;return true;
 }
 window.savePlanRecord=async function(p){if(!can('plans.edit')&&can('plans.slide')&&state.plans.some(x=>x.planId===p.planId))return await saveDeliveryFields(p);if(!need('plans'))return false;const prev=state.plans.find(x=>x.planId===p.planId);p.createdBy=prev?.createdBy||p.createdBy||signedUser.id;const {error}=await cloud.from('shipment_plans').upsert(toPlan(p));if(error){alert('Cloud save failed: '+error.message);return false}const i=state.plans.findIndex(x=>x.planId===p.planId);if(i>=0)state.plans[i]=p;else state.plans.unshift(p);return true;};
