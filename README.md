@@ -189,6 +189,22 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.6.1 – Create account / e-mail confirmation
+
+What was wrong (found from the Supabase Auth logs):
+- **Confirmation does work on the server** — the e-mail is sent and clicking the link confirms the account. But the link then redirects to Supabase's **Site URL, which is still the default `http://localhost:3000`**, so on a phone/PC the user lands on a dead page and thinks it failed. A second click on the same link gives "Email link is invalid or has expired / One-time token not found" (the token is single-use; mail scanners can also pre-click it).
+- Sign-up with an **already registered e-mail** returns a fake "success" (no e-mail is sent), and the app said "Please check your email…".
+- An address whose domain has **no MX / A record** is rejected by Supabase with `400 Email address "…" is invalid` (nothing is created, nothing is sent), and the raw English error was shown.
+- After confirming, a new account has **no role** until an admin approves it (Users page) — it looked like "can't log in".
+
+App changes (`supabase.js`): clear Thai/English/日本語 messages for new account (e-mail sent · admin approval still needed), e-mail already registered, invalid e-mail, rate limit (~1 min), "not authorized" (default SMTP), weak password; the page now understands the return from the e-mail link (expired / already used → what to do; confirmed → "E-mail confirmed ✓" next to the pending-approval message) and removes the error from the address bar. Tests: `tests/signup.test.js`.
+
+**Dashboard settings (cannot be changed from the app — Supabase → Authentication):**
+1. *URL Configuration → Site URL* = `https://nattapongfc11-max.github.io/CLC-WH-Loading-Calculator/`
+2. *URL Configuration → Redirect URLs* → add `https://nattapongfc11-max.github.io/CLC-WH-Loading-Calculator/` and `https://nattapongfc11-max.github.io/CLC-WH-Loading-Calculator/**`
+3. *SMTP Settings* → use the company SMTP (the built-in sender is rate-limited and meant for testing only).
+4. A company address such as `…@pioneer-global.com` is accepted only if the domain publishes an MX (or A) record — ask IT; until then create those accounts as admin (Supabase → Authentication → Users → Add user) and approve them on the Users page.
+
 ## v3.6 – overhang 6 cm, full layers + 8 cm height gap, donut layouts, tallest stack innermost
 - **Overhang cut to 6 cm in total (3 cm each side).** `MIX_OVER = 6` → 116 × 116 cm envelope, centred on the 110 × 110 pallet. *Snug* = both sides 104–116 cm. Two overhanging pallets side by side need 2 × 116 = 232 cm (container 235), 5 rows of a 20FT need 5 × 116 = 580 cm (590): the standard containers always fit; the Floor status still warns for a custom container. (This replaces the 10 cm of v3.5.)
 - **Mix: full layers first, height gap ±8 cm.** `MIX_H_GAP = 8`. Cartons of exactly the same height are packed first (full layers, no gap). The incomplete layer left over by each height is then merged with the leftovers of the heights within 8 cm of it, when that gives fewer layers, fewer incomplete layers or less height. A merged layer is as high as its tallest carton (shorter cartons leave a gap of at most 8 cm above them); the Mix card shows a *สูงต่าง n cm* chip and the 3D picture draws every carton at its own height. On 250 random 2–4 carton mixes (heights 20–35 cm): layers 2,852 → 2,728, incomplete layers 550 → 266, total height 71,300 → 68,640 cm, never more layers than before.
