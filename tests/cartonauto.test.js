@@ -1,4 +1,5 @@
 // v3.15 · Carton Auto: the biggest carton innermost against the head of the container, every pocket filled, no hole inside the load · engine + WH Calculate.
+// v3.16: Auto is the ONLY Carton calculation (Basic v3.13 and the Loading Standard CLC-STD-1.0 were removed); a gross weight above the container payload blocks Save.
 // Engine cases are hand-calculated (millimetres) — the expected numbers are NOT taken from the code.
 // Run: node tests/cartonauto.test.js
 const {JSDOM}=require('jsdom');const fs=require('fs');const path=require('path');
@@ -69,7 +70,7 @@ const inBox=(st,box)=>st.every(s=>s.x>=0&&s.y>=0&&s.x+s.along<=box.L&&s.y+s.acro
   ok(bad.cnt===0&&bad.lay===0,'T9 every carton is placed or counted as outside (placed + outside = CTN), layers never above the container height');
   ok(bad.sum===0,'T9 covered + holes + side strip + open end = loaded length x width, exactly (mm²)');
   ok(bad.det===0,'T9 the same data always gives the same layout');
-  ok(bad.worse===0&&sumA<sumB,'T9 never longer than loading the Models one after the other (v3.13 Basic): average '+(sumA/N/10).toFixed(1)+' cm against '+(sumB/N/10).toFixed(1)+' cm');
+  ok(bad.worse===0&&sumA<sumB,'T9 never longer than loading the Models one after the other (the removed v3.13 rule, kept here as a baseline): average '+(sumA/N/10).toFixed(1)+' cm against '+(sumB/N/10).toFixed(1)+' cm');
 
   // T10 · speed: 12 Models of small cartons
   const many=[];for(let i=0;i<12;i++)many.push({id:'S'+i,l:150+i*20,w:120+i*17,h:100+i*9,n:900,m:2});
@@ -78,29 +79,28 @@ const inBox=(st,box)=>st.every(s=>s.x>=0&&s.y>=0&&s.x+s.along<=box.L&&s.y+s.acro
 }
 
 // ================= WH CALCULATE =================
-// A: carton 40 x 60 x 30 cm, 10 pcs, 12 kg gross · B: 50 x 50 x 50 cm, 5 pcs, 11 kg gross (the same cartons as the v3.13 / v3.14 tests)
+// A: carton 40 x 60 x 30 cm, 10 pcs, 12 kg gross · B: 50 x 50 x 50 cm, 5 pcs, 11 kg gross (the same cartons as the loadingtype test)
 const PA={model:'CTN-A',description:'Model A',qtyCarton:10,cartonD:40,cartonW:60,cartonH:30,qtyPallet:240,palletD:110,palletW:110,palletH:125,netPC:1,grossCarton:12,grossPallet:2900};
 const PB={model:'CTN-B',description:'Model B',qtyCarton:5,cartonD:50,cartonW:50,cartonH:50,qtyPallet:100,palletD:110,palletW:110,palletH:125,netPC:2,grossCarton:11,grossPallet:1200};
 function thaiLeft(root){const out=[];const wk=root.ownerDocument.createTreeWalker(root,4);let n;while((n=wk.nextNode())){if(TH.test(n.data))out.push(n.data.trim().slice(0,70))}root.querySelectorAll('[title],[placeholder],[aria-label]').forEach(e=>['title','placeholder','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v&&TH.test(v))out.push(a+': '+v.slice(0,60))}));return out}
 (async()=>{
   const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://clc.test/'});const w=dom.window,d=w.document,errs=[];
-  w.addEventListener('error',e=>errs.push(e.message));w.alert=()=>{};w.confirm=()=>true;w.scrollTo=()=>{};await tick(250);
+  w.addEventListener('error',e=>errs.push(e.message));const alerts=[];w.alert=m=>alerts.push(String(m));w.confirm=()=>true;w.scrollTo=()=>{};await tick(250);
   const $=id=>d.getElementById(id),day=w.localDay();d.getElementById('authScreen').classList.add('auth-hidden');
-  const setup=(qa,qb,parts)=>{w.parts=parts||[Object.assign({},PA),Object.assign({},PB)];w.models=[{model:'CTN-A',planQty:qa,actualQty:null,packingModel:'CTN-A'},{model:'CTN-B',planQty:qb,actualQty:null,packingModel:'CTN-B'}];w.generateAllocations();$('loadingType').value='carton';$('cartonLayers').value='';w.STD=w.stdNew();w.renderCalc()};
+  const setup=(qa,qb,parts)=>{w.parts=parts||[Object.assign({},PA),Object.assign({},PB)];w.models=[{model:'CTN-A',planQty:qa,actualQty:null,packingModel:'CTN-A'},{model:'CTN-B',planQty:qb,actualQty:null,packingModel:'CTN-B'}];w.generateAllocations();$('loadingType').value='carton';$('cartonLayers').value='';w.CLIM={};w.renderCalc()};
   const set=(el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:true}))};
   const opt=(m,i)=>$('autoOpt').querySelector('tr td b'+'')&&[...$('autoOpt').querySelectorAll('tr')].find(r=>r.querySelector('b')&&r.querySelector('b').textContent===m).querySelectorAll('select,input')[i];
 
-  // ---- 1. Auto is what a new Carton plan starts with
+  // ---- 1. Auto is the only Carton calculation
   setup(1000,500);
-  ok($('stdRule').value==='auto'&&[...$('stdRule').options].map(o=>o.value).join()==='auto,basic,standard','Carton: the rule list is Auto · Basic · Standard and a new plan starts with Auto');
-  ok($('stdPanel').style.display==='none'&&$('stdResult').style.display!=='none'&&/Carton Auto layout/.test($('stdResult').textContent),'Auto: the Standard input panel is hidden, the Auto result is shown — nothing to enter');
-  ok(/biggest carton|Auto:/.test($('stdResult').textContent)&&/Loading order from the head/.test($('stdResult').textContent),'the result explains the order of loading');
+  ok(!$('stdRule')&&!$('stdPanel')&&!$('stdResult')&&!$('stdRuleField')&&!d.querySelector('[id^="std"]'),'Carton: there is no rule selector and no Standard / Basic panel any more');
+  ok(['STD','stdNew','stdSet','cartonCalcStd','cartonCalcBasic','cartonPlan'].every(k=>typeof w[k]==='undefined')&&!/CLC-STD|LOADSTD/.test(html),'the Loading Standard (CLC-STD-1.0) and Basic v3.13 code is gone from the page');
+  ok(!!$('autoResult')&&/Carton Auto layout/.test($('autoResult').textContent)&&/Loading order from the head/.test($('autoResult').textContent),'the Auto result is always shown under the Carton Allocation — nothing to enter');
+  ok(/biggest carton|Auto:/.test($('autoResult').textContent),'the result explains the order of loading');
   let c=w.cartonCalc();
-  ok(c.rule==='auto'&&c.ctn===200&&c.rows.reduce((t,r)=>t+r.fitCtn,0)===200&&!c.over&&c.overCtn===0,'Auto places all 200 CTN (100 of A + 100 of B)');
+  ok(c.ctn===200&&c.rows.reduce((t,r)=>t+r.fitCtn,0)===200&&!c.over&&c.overCtn===0&&c.rule===undefined,'Auto places all 200 CTN (100 of A + 100 of B)');
   ok(c.rows[1].rank===0&&c.rows[1].x0===0&&c.rows[0].rank===1,'CTN-B (50 × 50 × 50, the bigger carton) is first and starts at the head (x = 0); CTN-A follows although it is listed first');
-  w.stdSet('rule','basic');const basic=w.cartonCalc();w.stdSet('rule','auto');c=w.cartonCalc();
-  ok(c.len<=basic.len+1e-9&&Math.round(basic.len)===430,'Auto is not longer than Basic: '+(Math.round(c.len*10)/10)+' cm against '+Math.round(basic.len)+' cm');
-  ok(Math.abs(c.free-(c.L-c.len))<1e-9&&c.auto.floorPct>80&&c.auto.holesPct<5,'floor filled '+c.auto.floorPct.toFixed(1)+' %, holes inside the load '+c.auto.holesPct.toFixed(1)+' %');
+  ok(Math.round(c.len)===430&&Math.abs(c.free-(c.L-c.len))<1e-9&&c.auto.floorPct>80&&c.auto.holesPct<5,'length 430 cm (hand maths: 250 + 180), floor filled '+c.auto.floorPct.toFixed(1)+' %, holes inside the load '+c.auto.holesPct.toFixed(1)+' %');
 
   // ---- 2. table, status, 3D
   ok(/Zone from the head/.test($('cartonHead').textContent)&&/→/.test($('cartonAlloc').textContent)&&/stacks ×/.test($('cartonAlloc').textContent),'the Carton Allocation table shows the layout (stacks × layers) and the zone of every Model from the head');
@@ -113,15 +113,16 @@ function thaiLeft(root){const out=[];const wk=root.ownerDocument.createTreeWalke
   ok(!!$('autoOpt')&&$('autoOpt').tagName==='DETAILS'&&!$('autoOpt').open,'"Optional limits per Model" is collapsed by default');
   const before=w.cartonCalc().rows[0].auto.stacks;
   set(opt('CTN-A',1),'4');c=w.cartonCalc();
-  ok(c.rows[0].auto.layers===4&&c.rows[0].auto.stacks===25&&/limited to 4 layers/.test(c.rows[0].pl.note)&&before===13,'Max layers 4 for CTN-A: 25 stacks instead of '+before+' ('+c.rows[0].pl.note+')');
+  ok(c.rows[0].auto.layers===4&&c.rows[0].auto.stacks===25&&/limited to 4 layers/.test(c.rows[0].pl.note)&&before===13&&w.CLIM['CTN-A'].nDecl==='4','Max layers 4 for CTN-A: 25 stacks instead of '+before+' ('+c.rows[0].pl.note+')');
   set(opt('CTN-A',1),'');
   set(opt('CTN-A',0),'upright-fixed');c=w.cartonCalc();
   ok(c.rows[0].auto.nW===0&&c.rows[0].pl.o==='D','"may not be turned": every stack of CTN-A keeps carton D along the length');
   set(opt('CTN-A',0),'');
-  // BCT 3,000 N / SF 4 -> allowed 750 N; m·g = 12 x 9.80665 = 117.7 N; n = floor(750 / 117.7) + 1 = 7 layers (the same worked example as the Standard)
+  // BCT 3,000 N / SF 4 -> allowed 750 N; m·g = 12 x 9.80665 = 117.7 N; n = floor(750 / 117.7) + 1 = 7 layers
   set(opt('CTN-A',2),'3000');set(opt('CTN-A',3),'4');c=w.cartonCalc();
   ok(c.rows[0].auto.layers===7&&/BCT ÷ SF/.test(c.rows[0].pl.note),'BCT 3,000 N and SF 4 for CTN-A: 7 layers (height alone allows 8)');
   set(opt('CTN-A',2),'');set(opt('CTN-A',3),'');
+  ok(w.climEmpty(w.CLIM),'clearing the fields leaves no limit behind');
   $('cartonLayers').value='3';w.renderCalc();c=w.cartonCalc();
   ok(c.rows.every(r=>r.auto.layers<=3)&&c.rows[0].auto.layers===3,'the "Max carton layers" field still limits every Model (3)');
   $('cartonLayers').value='';w.renderCalc();
@@ -133,47 +134,63 @@ function thaiLeft(root){const out=[];const wk=root.ownerDocument.createTreeWalke
   ok(/does not pass the door opening/.test($('cartonAlloc').textContent)&&/does not pass the door opening/.test($('floorStatus').textContent)&&$('savePlanBtn').disabled===true,'the table and the status line say why · Save is blocked');
   setup(30000,0);w.models=w.models.slice(0,1);w.renderCalc();c=w.cartonCalc();
   ok(c.ctn===3000&&c.over&&c.overCtn>0&&c.len<=c.L&&/Save is blocked/.test($('floorStatus').textContent)&&$('savePlanBtn').disabled===true,'too many cartons for one container: '+c.overCtn+' CTN have no room, Save is blocked, the load never passes the container length');
-  ok(/no room for/.test($('stdResult').textContent),'the result card says how many CTN have no room');
+  ok(/no room for/.test($('autoResult').textContent),'the result card says how many CTN have no room');
+  // payload: v3.16 blocks Save (it only warned in v3.15)
   const heavy=Object.assign({},PA,{grossCarton:400});
   setup(1000,0,[heavy,Object.assign({},PB)]);w.models=w.models.slice(0,1);w.renderCalc();c=w.cartonCalc();
-  ok(c.gross>c.auto.payload&&c.auto.payload===28600&&c.auto.payloadOver&&/Gross weight above the container payload/.test($('floorStatus').textContent)&&$('savePlanBtn').disabled===false,'100 CTN x 400 kg = 40,000 kg > 28,600 kg payload (40HC): a red note, Save stays possible so the plan can be corrected');
-  ok(/gross above the container payload/.test($('stdResult').textContent),'…and the result card shows it');
+  const pay=w.floorOver();
+  ok(c.gross>c.auto.payload&&c.auto.payload===28600&&c.auto.payloadOver&&!c.over&&/Gross weight above the container payload · Save is blocked/.test($('floorStatus').textContent)&&$('savePlanBtn').disabled===true,'100 CTN x 400 kg = 40,000 kg > 28,600 kg payload (40HC): the cartons fit but Save is BLOCKED (red note on the status line)');
+  ok(pay.over===true&&pay.pay===true&&/น้ำหนักรวมเกิน payload/.test(pay.msg)&&/40,000/.test(pay.msg)&&/28,600/.test(pay.msg),'floorOver() reports the payload (gross and payload in the message) - this is what Save checks');
+  ok(/gross above the container payload/.test($('autoResult').textContent)&&!/all 100 CTN placed.*Save allowed/.test($('floorStatus').textContent)&&!/Save allowed/.test($('floorStatus').textContent),'…the result card shows it and the status line does not say "Save allowed"');
+  {const n0=w.plans.length;alerts.length=0;w.savePlan();ok(w.plans.length===n0&&alerts.length===1&&/น้ำหนักรวมเกิน payload/.test(alerts[0]),'Save Loading Plan refuses to save a plan above the container payload and says why')}
+  setup(1000,0,[Object.assign({},heavy,{grossCarton:12}),Object.assign({},PB)]);w.models=w.models.slice(0,1);w.renderCalc();
+  ok(!w.cartonCalc().auto.payloadOver&&$('savePlanBtn').disabled===false&&/Save allowed/.test($('floorStatus').textContent),'with a normal weight (12 kg per carton) Save is allowed again');
+  {const l=Object.assign({},heavy);setup(1000,0,[l,Object.assign({},PB)]);w.models=w.models.slice(0,1);$('containerType').value='20FT';w.setContainerType();c=w.cartonCalc();
+   ok(c.auto.payload===28180&&c.auto.payloadOver,'20FT payload is 28,180 kg (30,480 − 2,300): the same 40,000 kg is over it as well');
+   $('containerType').value='40HC';w.setContainerType()}
 
   // ---- 5. save, reopen, saved-plan context, old plans
   setup(1000,500);
   $('planId').value='';const mk=id=>{const p=w.makePlan();p.planId=id;p.destination='JPSHG';p.port='NAGOYA';p.shipBy='Sea';p.shipmentType='40HC';p.orderType='Firm';p.requestDate=day;p.updatedAt=new Date().toISOString();return p};
   const pa=mk('PTM-261201-S-031');
-  ok(pa.loadingType==='carton'&&pa.cartonRule==='auto'&&!pa.loadStd,'an Auto plan stores its rule (cartonRule = auto) and nothing else - there is no input to keep');
-  ok(pa.summary.auto&&pa.summary.auto.rule==='auto'&&pa.summary.auto.stacks>0&&pa.summary.auto.order.join()==='CTN-B,CTN-A'&&pa.summary.ctn===200&&pa.summary.auto.at,'…and the result: stacks, floor filled, holes, loading order, a timestamp');
-  w.stdSet('rule','basic');const pb=mk('PTM-261201-S-032');w.stdSet('rule','standard');const ps=mk('PTM-261201-S-033');w.stdSet('rule','auto');
-  ok(pb.cartonRule==='basic'&&!pb.summary.auto&&ps.cartonRule==='standard'&&ps.summary.std,'a Basic plan and a Standard plan keep their own rule');
-  const old=JSON.parse(JSON.stringify(pa));delete old.cartonRule;delete old.summary.auto;old.planId='PTM-261201-S-034';   // a v3.13 plan: no rule at all
-  const old14=JSON.parse(JSON.stringify(pb));delete old14.cartonRule;old14.planId='PTM-261201-S-035';                       // a v3.14 Basic plan: loadStd only when it had inputs
-  w.CLC_STATE.plans=[pa,pb,ps,old,old14];
-  w.newPlan();ok(w.STD.rule==='auto'&&$('stdRule').value==='auto','New plan: Auto');
-  w.loadPlan('PTM-261201-S-032');ok($('stdRule').value==='basic'&&w.cartonCalc().rule===undefined,'Open a Basic plan: Basic');
-  w.loadPlan('PTM-261201-S-033');ok($('stdRule').value==='standard','Open a Standard plan: Standard');
-  w.loadPlan('PTM-261201-S-031');ok($('stdRule').value==='auto'&&w.cartonCalc().rule==='auto','Open an Auto plan: Auto');
-  w.loadPlan('PTM-261201-S-034');ok($('stdRule').value==='basic'&&w.cartonCalc().rule===undefined&&Math.round(w.cartonCalc().len)===430,'Open a plan saved before v3.15 (no rule): it opens with Basic, so its numbers do not change behind the user\'s back');
-  w.loadPlan('PTM-261201-S-035');ok($('stdRule').value==='basic','Open a v3.14 plan saved with Basic: Basic');
-  w.loadPlan('PTM-261201-S-032');const live=JSON.stringify(w.STD);
-  const cc=w.withPlanCtx(pa,w.cartonCalc);ok(cc.rule==='auto'&&cc.rows[1].x0===0&&JSON.stringify(w.STD)===live,'withPlanCtx: a saved Auto plan is calculated as Auto and the live form is put back untouched');
+  ok(pa.loadingType==='carton'&&!('cartonRule' in pa)&&!pa.loadStd&&!pa.cartonLimits&&!pa.summary.std,'a Carton plan stores no rule and no Standard data - and no limits when none were typed');
+  ok(pa.summary.auto&&pa.summary.auto.rule==='auto'&&pa.summary.auto.stacks>0&&pa.summary.auto.order.join()==='CTN-B,CTN-A'&&pa.summary.ctn===200&&pa.summary.auto.at&&pa.summary.auto.payloadOver===false,'…and the result: stacks, floor filled, holes, loading order, payload flag, a timestamp');
+  set(opt('CTN-A',1),'4');set(opt('CTN-A',0),'upright-fixed');
+  const pl4=mk('PTM-261201-S-032');
+  ok(pl4.cartonLimits&&pl4.cartonLimits['CTN-A'].nDecl==='4'&&pl4.cartonLimits['CTN-A'].restr==='upright-fixed'&&!pl4.loadStd,'limits typed under "Optional limits per Model" are saved with the plan in cartonLimits');
+  set(opt('CTN-A',1),'');set(opt('CTN-A',0),'');
+  // plans written by v3.13 (no rule), v3.14 / v3.15 (Basic or Standard, limits in loadStd.skus) must still open - they are calculated with Auto now
+  const old13=JSON.parse(JSON.stringify(pa));old13.planId='PTM-261201-S-033';delete old13.summary.auto;                         // v3.13 plan: nothing about a rule
+  const oldBasic=JSON.parse(JSON.stringify(old13));oldBasic.planId='PTM-261201-S-034';oldBasic.cartonRule='basic';
+  const oldStd=JSON.parse(JSON.stringify(old13));oldStd.planId='PTM-261201-S-035';oldStd.cartonRule='standard';
+  oldStd.loadStd={rule:'standard',skus:{'CTN-A':{restr:'upright-fixed',nDecl:'4',bct:'',sf:'',sku:'x',pack:'carton'}}};oldStd.summary.std={rule:'standard',verdict:'FAIL'};
+  w.CLC_STATE.plans=[pa,pl4,old13,oldBasic,oldStd];
+  w.newPlan();ok(w.climEmpty(w.CLIM)&&$('loadingType').value==='pallet','New plan: no limits, back on Pallet');
+  w.loadPlan('PTM-261201-S-031');ok($('loadingType').value==='carton'&&w.climEmpty(w.CLIM)&&Math.round(w.cartonCalc().len)===430&&w.cartonCalc().ctn===200,'Open a saved Carton plan: Auto, 430 cm');
+  w.loadPlan('PTM-261201-S-032');ok(w.CLIM['CTN-A'].nDecl==='4'&&w.CLIM['CTN-A'].restr==='upright-fixed'&&w.cartonCalc().rows[0].auto.layers===4&&w.cartonCalc().rows[0].pl.o==='D','Open a plan with limits: the limits come back (4 layers, not turned) and are used');
+  w.loadPlan('PTM-261201-S-033');ok(w.climEmpty(w.CLIM)&&Math.round(w.cartonCalc().len)===430&&!$('autoResult').textContent.includes('Basic')&&!$('autoResult').textContent.includes('Standard'),'Open a plan saved in v3.13 (no rule): it opens with Auto');
+  w.loadPlan('PTM-261201-S-034');ok(Math.round(w.cartonCalc().len)===430&&w.cartonCalc().ctn===200&&$('savePlanBtn').disabled===false,'Open a plan saved with Basic: it opens with Auto (the removed rule is not needed any more)');
+  w.loadPlan('PTM-261201-S-035');ok(w.CLIM['CTN-A'].restr==='upright-fixed'&&w.CLIM['CTN-A'].nDecl==='4'&&w.cartonCalc().rows[0].auto.layers===4,'Open a plan saved with the Loading Standard: its per-Model limits are kept (loadStd.skus), everything else of the Standard is dropped');
+  w.loadPlan('PTM-261201-S-032');const live=JSON.stringify(w.CLIM);
+  const cc=w.withPlanCtx(pa,w.cartonCalc);ok(cc.rows[1].x0===0&&cc.rows[0].auto.layers===8&&JSON.stringify(w.CLIM)===live,'withPlanCtx: a saved plan is calculated with ITS limits (none) and the live form is put back untouched');
   w.showPage('dimension');w.renderAll();w.planDetailOpen('PTM-261201-S-031');
-  ok($('pd3Box').style.display!=='none'&&$('pd3d').querySelectorAll('polygon').length>30&&/Zone from the head/.test($('pdAlloc').textContent),'Plan Detail: the Auto plan shows its zone table and the 3D picture');
+  ok($('pd3Box').style.display!=='none'&&$('pd3d').querySelectorAll('polygon').length>30&&/Zone from the head/.test($('pdAlloc').textContent),'Plan Detail: the plan shows its zone table and the 3D picture');
   w.planDetailClose();
-  const slip=w.slipHtml(pa);ok(/Carton Allocation Detail/.test(slip)&&/CTN-A/.test(slip)&&/CTN-B/.test(slip),'Shipment Slip of an Auto plan still prints');
+  w.planDetailOpen('PTM-261201-S-035');
+  ok($('pd3Box').style.display!=='none'&&$('pd3d').querySelectorAll('polygon').length>30&&/Zone from the head/.test($('pdAlloc').textContent)&&!/Standard|Basic/.test($('pdSum').textContent),'Plan Detail of a plan saved with the Loading Standard: calculated and drawn with Auto, no Standard wording');
+  w.planDetailClose();
+  const slip=w.slipHtml(pa);ok(/Carton Allocation Detail/.test(slip)&&/CTN-A/.test(slip)&&/CTN-B/.test(slip),'Shipment Slip of a Carton plan still prints');
+  ok(/Carton Allocation Detail/.test(w.slipHtml(oldStd))&&!/CLC-STD|Loading Standard/.test(w.slipHtml(oldStd)),'…also for a plan saved with the Loading Standard (no Standard wording on it)');
   w.showPage('calculate');
 
   // ---- 6. read-only user
   w.loadPlan('PTM-261201-S-031');
   const keep=w.clcCan;w.clcCan=k=>k!=='plans.edit'&&k!=='plans.create';w.renderCalc();
-  ok($('stdRule').disabled&&[...$('autoOpt').querySelectorAll('input,select')].every(e=>e.disabled),'a user who may not edit plans can not change the rule or the optional limits');
-  w.clcCan=keep;w.renderCalc();ok(!$('stdRule').disabled&&[...$('autoOpt').querySelectorAll('input,select')].every(e=>!e.disabled),'…and a user who may edit can');
+  ok([...$('autoOpt').querySelectorAll('input,select')].length>0&&[...$('autoOpt').querySelectorAll('input,select')].every(e=>e.disabled),'a user who may not edit plans can not change the optional limits');
+  w.clcCan=keep;w.renderCalc();ok([...$('autoOpt').querySelectorAll('input,select')].every(e=>!e.disabled),'…and a user who may edit can');
 
-  // ---- 7. switching rules shows the right panels, Pallet is untouched
-  w.stdSet('rule','standard');ok($('stdPanel').style.display!=='none'&&!/Carton Auto layout/.test($('stdResult').textContent),'Standard: its panel and its result, not the Auto card');
-  w.stdSet('rule','basic');ok($('stdPanel').style.display==='none'&&$('stdResult').style.display==='none','Basic: neither');
-  w.stdSet('rule','auto');$('loadingType').value='pallet';w.renderCalc();ok($('stdRuleField').style.display==='none','Pallet: the rule selector is not shown (the Pallet logic is unchanged)');
+  // ---- 7. Pallet is untouched
+  $('loadingType').value='pallet';w.renderCalc();ok($('cartonPane').style.display==='none'&&$('palletPane').style.display!=='none'&&!d.querySelector('#cartonPane [id^="std"]'),'Pallet: the Carton block (and the Auto result in it) is not shown, the Pallet logic is unchanged');
   $('loadingType').value='carton';
 
   // ---- 8. speed

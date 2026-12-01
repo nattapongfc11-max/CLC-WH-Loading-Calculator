@@ -1,4 +1,5 @@
 // v3.13 · Calculated Loading Type: Pallet (existing logic) / Carton (cartons loaded loose, NO pallet).
+// v3.16: Carton is calculated by Auto only (Basic v3.13 and the Loading Standard were removed) - the hand maths below is the Auto layout of the same two Models.
 // Run: node tests/loadingtype.test.js
 const {JSDOM}=require('jsdom');const fs=require('fs');const path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
@@ -16,7 +17,7 @@ function thaiLeft(root){const out=[];const wk=root.ownerDocument.createTreeWalke
   const $=id=>d.getElementById(id),day=w.localDay(),fmt=w.eval('fmt');
   d.getElementById('authScreen').classList.add('auth-hidden');
   const setup=(qa,qb,parts)=>{w.parts=parts||[Object.assign({},PA),Object.assign({},PB)];w.models=[{model:'CTN-A',planQty:qa,actualQty:null,packingModel:'CTN-A'},{model:'CTN-B',planQty:qb,actualQty:null,packingModel:'CTN-B'}];w.generateAllocations();$('loadingType').value='pallet';$('cartonLayers').value='';w.renderCalc()};
-  const mode=(m,layers)=>{$('loadingType').value=m;$('cartonLayers').value=layers||'';w.STD.rule='basic';w.renderCalc()};   // these tests are the v3.13 maths = rule Basic (v3.15: a new plan defaults to Auto, see cartonauto.test.js)
+  const mode=(m,layers)=>{$('loadingType').value=m;$('cartonLayers').value=layers||'';w.CLIM={};w.renderCalc()};   // Carton = Auto (the engine itself is tested in cartonauto.test.js)
   const near=(a,b)=>Math.abs(a-b)<1e-6;
   setup(1000,500);
 
@@ -39,7 +40,8 @@ function thaiLeft(root){const out=[];const wk=root.ownerDocument.createTreeWalke
   ok(near(A.gross,1200)&&near(B.gross,1100)&&near(c.gross,2300),'Gross = net + packing of every carton (Gross/CTN − Net): A 1,000 + 100 x 2 = 1,200 · B 1,000 + 100 x 1 = 1,100 · no pallet tare');
   ok(near(A.cbm,7.2)&&near(B.cbm,12.5)&&near(c.cbm,19.7),'CBM = carton volume: 100 x 40x60x30 = 7.2 · 100 x 50x50x50 = 12.5');
   ok(A.pl.layers===8&&A.pl.o==='W'&&A.pl.cols===5&&A.pl.perRow===40&&A.pl.rows===3&&near(A.len,180),'Model A: 8 layers (269/30), carton W along the length gives 5 across x 8 high = 40 per row, 3 rows = 180 cm (the other turn needs 200 cm)');
-  ok(B.pl.layers===5&&B.pl.cols===4&&B.pl.perRow===20&&B.pl.rows===5&&near(B.len,250)&&near(B.x0,180),'Model B: 5 layers, 4 across x 5 high = 20 per row, 5 rows = 250 cm, starts behind Model A (x = 180)');
+  ok(B.rank===0&&A.rank===1&&near(B.x0,0)&&near(B.x1,250)&&near(A.x0,250)&&near(A.x1,430),'Auto: Model B (125,000 cm³ per carton, the bigger one) stands innermost against the head (0 → 250 cm), Model A follows (250 → 430 cm)');
+  ok(B.pl.layers===5&&B.pl.cols===4&&B.pl.perRow===20&&B.pl.rows===5&&near(B.len,250),'Model B: 5 layers, 4 across x 5 high = 20 per row, 5 rows = 250 cm');
   ok(near(c.len,430)&&near(c.free,773)&&!c.over&&c.overCtn===0,'Total length 430 / 1203 cm, 773 cm free, fits');
   ok(Math.round(c.volPct)===Math.round(19.7/(12.03*2.35*2.69)*100),'Volume used = CBM / container volume');
 
@@ -48,7 +50,7 @@ function thaiLeft(root){const out=[];const wk=root.ownerDocument.createTreeWalke
   ok($('fldStackPallet').style.display==='none'&&$('fldAutoStack').style.display==='none','pallet-only options (stack pallet, auto Stack = Y) are hidden');
   const crows=[...$('cartonAlloc').querySelectorAll('tr')];
   ok(crows.length===3&&/CTN-A/.test(crows[0].textContent)&&/CTN-B/.test(crows[1].textContent)&&/Total/.test(crows[2].textContent),'Carton Allocation: one row per Model + a total row');
-  ok(/40 × 60 × 30/.test(crows[0].textContent)&&/5 across × 8 high · 3 rows · W along the length/.test(crows[0].textContent)&&/180/.test(crows[0].children[10].textContent),'Carton Allocation: carton size, layout in the container and length used per Model');
+  ok(/40 × 60 × 30/.test(crows[0].textContent)&&/13 stacks × 8 high \+ 1 shorter stack · W along the length/.test(crows[0].textContent)&&/250 → 430 cm/.test(crows[0].children[10].textContent)&&/0 → 250 cm/.test(crows[1].children[10].textContent),'Carton Allocation: carton size, layout in the container and length used per Model');
   ok($('sCtn').textContent==='200'&&$('sQty').textContent==='1,500'&&$('sNet').textContent==='2,000 kg'&&$('sGross').textContent==='2,300 kg'&&$('sCbm').textContent==='19.7 m³','Container Summary: CTN 200 · qty 1,500 · net 2,000 · gross 2,300 · CBM 19.7');
   ok($('sPallet').textContent==='0'&&$('sTare').textContent==='0 kg','Container Summary: no physical pallet, tare 0 kg');
   ok(/no Pallet Tare/.test($('sumNote').textContent)&&!/7 kg/.test($('sumNote').textContent),'the Gross Weight note explains the carton rule');
@@ -67,7 +69,7 @@ function thaiLeft(root){const out=[];const wk=root.ownerDocument.createTreeWalke
   mode('carton','2');
   c=w.cartonCalc();
   ok(c.rows[0].pl.layers===2&&near(c.rows[0].len,600)&&c.rows[1].pl.layers===2&&near(c.rows[1].pl.perRow,8),'max carton layers = 2: Model A 600 cm, Model B 8 per row');
-  ok(c.over&&c.overCtn===4&&c.rows[1].fitCtn===96&&near(c.len,1200),'max 2 layers: 1,250 cm needed > 1,203 cm — Model B fits 96 of 100 CTN, 4 CTN have no room');
+  ok(near(c.rows[1].len,650)&&c.rows[1].fitCtn===100&&c.over&&c.overCtn===4&&c.rows[0].fitCtn===96&&near(c.len,1200),'max 2 layers: 1,250 cm of plain rows needed > 1,203 cm — Model B (at the head) takes 650 cm; Model A fills the pocket beside its half-empty last row and fits 96 of 100 CTN, 4 CTN have no room');
   ok($('savePlanBtn').disabled===true&&/Save is blocked/.test($('floorStatus').textContent)&&/no room for 4 CTN/.test($('floorStatus').textContent),'over the container length: Save is blocked and the message says how many CTN do not fit');
   ok(w.floorOver().over===true&&/Carton/.test(w.floorOver().msg),'floorOver() reports it as well (used by Save)');
   const n0=w.plans.length;alerts.length=0;w.savePlan();
