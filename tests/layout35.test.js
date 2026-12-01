@@ -86,28 +86,26 @@ setTimeout(()=>{
   {scenario();w.planId&&0;$('planId').value='PLAN-35';
    const plan=w.makePlan();
    const sl=w.slipHtml(plan);
-   ok(/Stack Pallet/.test(sl)&&/Layer 1 · Bottom/.test(sl)&&/Layer 2 · Top/.test(sl),'Slip: a "Stack Pallet" section lists the stacked positions (Layer 1 bottom / Layer 2 top)');
+   ok(!/Stack Pallet/.test(sl)&&!/Layer 1 · Bottom/.test(sl)&&!/Layer 2 · Top/.test(sl)&&!/<th[^>]*>Position<\/th>/.test(sl),'v3.18 Slip: the "Stack Pallet" section (Layer 1 / Layer 2 / Position table) is NOT printed any more');
    const pairs=w.planStacking().pairs;
    ok(pairs.every(pr=>sl.indexOf('Stack '+Math.min(pr.bottom.seq,pr.top.seq)+'-'+Math.max(pr.bottom.seq,pr.top.seq))>=0),'Slip: every pair is named in the Stack column ('+pairs.map(pr=>Math.min(pr.bottom.seq,pr.top.seq)+'-'+Math.max(pr.bottom.seq,pr.top.seq)).join(', ')+')');
    ok((sl.match(/▼/g)||[]).length>=pairs.length&&(sl.match(/▲/g)||[]).length>=pairs.length,'Slip: the Stack column marks which pallet is the bottom (▼) and which is the top (▲)');
-   ok(/R1 · L/.test(sl)&&/R1 · R/.test(sl)&&/R2 · L/.test(sl)&&/R2 · R/.test(sl),'Slip: stacks are listed by position from the head (R1 L/R, R2 L/R: 4 pairs = the first 2 rows)');
-   const tot=pairs[0].bottom.h+pairs[0].top.h;ok(sl.indexOf('<b>'+w.eval('fmt')(tot)+'</b> cm')>=0,'Slip: stacked height of a pair = bottom + top ('+tot+' cm)');
-   ok(w.planStacking().positions.slice(0,4).every(ps=>ps.length===2)&&sl.indexOf('R1 · L')<sl.indexOf('R1 · R')&&sl.indexOf('R1 · R')<sl.indexOf('R2 · L'),'Slip: rows are in head-first order');
+   ok(!/R1 · L/.test(sl)&&!/R2 · R/.test(sl)&&!/Stack H<\/th>/.test(sl),'v3.18 Slip: no position rows (R1 · L …) and no stacked-height table are printed');
    // a plan without stacking prints no Stack section
    w.parts=[part('A')];w.models=[['A',400]].map(([m,q])=>({model:m,planQty:q,actualQty:null,packingModel:m}));$('shipType').value='40HC';w.syncContFromShipType();w.manualLayout=[];w.generateAllocations();w.renderCalc();
    const sl2=w.slipHtml(w.makePlan());
-   ok(!/Stack Pallet/.test(sl2)&&!/Layer 1 · Bottom/.test(sl2),'Slip: no Stack section when nothing is stacked');
+   ok(!/Stack Pallet/.test(sl2)&&!/Layer 1 · Bottom/.test(sl2)&&!/Stack ×2|▼|▲/.test(sl2),'Slip: nothing is marked in the Stack column when nothing is stacked');
    // Stack = Y
    w.parts=[part('A'),part('C')];w.models=[['A',200],['C',400]].map(([m,q])=>({model:m,planQty:q,actualQty:null,packingModel:m}));$('stackPallet').checked=false;w.generateAllocations();w.renderCalc();
    w.setStack(w.allocations.findIndex(a=>a.shipmentModel==='C'),'Y');
    const sl3=w.slipHtml(w.makePlan());
-   ok(/Stack ×2/.test(sl3)&&/Stack = Y/.test(sl3)&&/C<\/b>|C ×2|\sC\s×2/.test(sl3),'Slip: a Stack = Y pallet is shown as Stack ×2 with its two unit heights');
+   ok(/Y · <b class="stk"[^>]*>Stack ×2<\/b>/.test(sl3)&&!/Stack = Y · 2 pallets/.test(sl3),'Slip: a Stack = Y pallet is still marked Stack ×2 in the Stack column (the separate Stack Pallet section is gone)');
    // the slip is computed from the SAVED plan, the open form is not disturbed
    const before=JSON.stringify(w.allocations.map(a=>a.stack));w.slipHtml(w.makePlan());ok(JSON.stringify(w.allocations.map(a=>a.stack))===before,'printing the slip leaves the open form untouched');
   }
   // slip of a saved plan with a hand-made layout says so
   {scenario();$('planId').value='PLAN-36';w.manualLayoutSet(0,ref(w.planStacking().positions[1]));
-   ok(/จัดตำแหน่งเอง/.test(w.slipHtml(w.makePlan())),'Slip: "จัดตำแหน่งเอง" is printed when the layout was set by hand');
+   ok(!/จัดตำแหน่งเอง/.test(w.slipHtml(w.makePlan())),'Slip: a hand-made layout adds no Stack Pallet section to the print (v3.18)');
   }
 
   // ================= 3. Mix layers fit snugly =================

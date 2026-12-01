@@ -30,7 +30,8 @@ function fill(s,reqDay,ship){
   // ---- Trip date
   const pl={requestDate:'2026-11-20',etd:'2026-11-30'};
   ok(w.planDay(pl)==='2026-11-30'&&w.planDayIsEtd(pl),'Delivery Board day = FG Ship Container Date (ETD PTM), not Log Request Container Date');
-  ok(w.planDay({requestDate:'2026-11-20',etd:''})==='2026-11-20'&&!w.planDayIsEtd({requestDate:'2026-11-20'}),'a plan without ETD falls back to Log Request Container Date');
+  ok(w.planDay({requestDate:'2026-11-20',etd:''})===''&&!w.planDayIsEtd({requestDate:'2026-11-20'})&&w.etdText({requestDate:'2026-11-20',etd:''})==='Wait Log Confirm Schedule','v3.18: a plan without ETD PTM has NO delivery date (the Log Request Container Date is not used) - status Wait Log Confirm Schedule');
+  ok(w.planIdBase({requestDate:'2026-11-20',etd:''})==='PTM-261120-'&&w.planIdBase({requestDate:'2026-11-20',etd:'2026-11-30'})==='PTM-261130-','the date code of a Plan ID is unchanged: ETD PTM when there is one, otherwise the request date');
   ok(w.planDay({etd:'',requestDate:''})==='','no date at all -> not on the board');
   w.plans=[{planId:'E1',requestDate:'2026-11-20',etd:'2026-11-30',deliveryTime:'09:00',destination:'D',port:'P',shipBy:'Sea',summary:{pallets:2},slides:[]},{planId:'E2',requestDate:'2026-11-30',etd:'2026-12-02',deliveryTime:'10:00',destination:'D',port:'P',shipBy:'Sea',summary:{pallets:1},slides:[]}];
   ok(w.boardRows('2026-11-30',new Date('2026-11-29T00:00:00+07:00')).map(r=>r.p.planId).join()==='E1','board of 30 Nov lists the plan whose ETD is 30 Nov (not the one requested on 30 Nov)');
@@ -57,7 +58,7 @@ function fill(s,reqDay,ship){
   // ---- cloud save: number is taken from the database, duplicates retry
   let s=await cloud(['PTM-261130-S-001','PTM-261130-S-002','PTM-261130-S-007'],0);fill(s,'2026-11-30','Sea');await s.w.savePlan();
   ok(s.inserts.length===1&&s.inserts[0].plan_id==='PTM-261130-S-008'&&s.upserts.length===0,'cloud: reads the highest running no. of the day from the database (not only what this browser sees) -> PTM-261130-S-008, inserted (not upserted)');
-  ok(s.alerts.some(a=>/PTM-261130-S-008/.test(a)&&/Delivery Board วันที่ 2026-11-30 ตาม Log Request Container Date/.test(a)),'cloud: Plan ID shown in the message; message names the board day (Log Request Container Date, no Logistics Confirm Schedule yet)');
+  ok(s.alerts.some(a=>/PTM-261130-S-008/.test(a))&&/Wait Log Confirm Schedule/.test(s.d.getElementById('clcToast').textContent),'cloud: Plan ID shown in the message; the toast says Wait Log Confirm Schedule (no ETD PTM from Logistics yet, the request date is not a delivery date)');
   ok(s.d.getElementById('planId').value===''&&!s.w.models.length&&!s.w.allocations.length&&/^New/.test(s.d.getElementById('planId').placeholder),'cloud: after the save the form is cleared and shows New');
   s=await cloud([],2);fill(s,'2026-11-30','Air');await s.w.savePlan();
   ok(s.inserts.map(x=>x.plan_id).join()==='PTM-261130-A-001,PTM-261130-A-002,PTM-261130-A-003'&&s.alerts.some(a=>/PTM-261130-A-003/.test(a)),'cloud: two duplicate-key rejections (someone saved at the same time) -> retries with 002, then 003');
@@ -65,8 +66,8 @@ function fill(s,reqDay,ship){
   s.w.loadPlan(first);s.inserts.length=0;await s.w.savePlan();
   ok(s.inserts.length===0&&s.upserts.length===1&&s.upserts[0].plan_id===first,'cloud: editing an existing plan upserts under the same Plan ID');
   s=await cloud([],0);fill(s,'2026-11-20','Sea');await s.w.savePlan();
-  ok(s.inserts[0].plan_id==='PTM-261120-S-001'&&s.alerts.some(a=>/ตาม Log Request Container Date/.test(a)),'cloud: Plan ID from the Log Request Container Date and the message says the board uses it');
+  ok(s.inserts[0].plan_id==='PTM-261120-S-001'&&/Wait Log Confirm Schedule/.test(s.d.getElementById('clcToast').textContent),'cloud: Plan ID date code from the Log Request Container Date; the board status is Wait Log Confirm Schedule');
   s=await cloud([],0);fill(s,'','Sea');await s.w.savePlan();
-  ok(/^PTM-\d{6}-S-001$/.test(s.inserts[0].plan_id)&&s.alerts.some(a=>/ไม่มี Log Request Container Date/.test(a)),'cloud: no request date -> Plan ID from today and the message says it is not on the board yet');
+  ok(/^PTM-\d{6}-S-001$/.test(s.inserts[0].plan_id)&&/Wait Log Confirm Schedule/.test(s.d.getElementById('clcToast').textContent),'cloud: no request date -> Plan ID from today and the status is Wait Log Confirm Schedule');
   console.log(fail?fail+' FAILED':'ALL PASSED');process.exit(fail?1:0);
 })();
