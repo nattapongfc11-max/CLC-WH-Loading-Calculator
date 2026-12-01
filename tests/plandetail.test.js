@@ -51,8 +51,8 @@ function thaiLeft(root){const out=[];const wk=root.ownerDocument.createTreeWalke
   ok(/desc/.test(orderRows[0].textContent),'Shipment Order: description from Part Master');
   const tot=orderRows[3].querySelectorAll('td');ok(/^Total/.test(tot[0].textContent)&&tot[1].textContent==='898'&&tot[3].textContent==='830','Shipment Order total: plan 228+468+202 = 898 · ship 228+400+202 = 830');
   const alRows=[...$('pdAlloc').querySelectorAll('tbody tr')];
-  ok(alRows.length===p0.allocations.length&&alRows.length>=3,'2 Pallet Allocation: one row per allocation line ('+alRows.length+')');
-  ok(/Pallet No\./.test(txt('pdAlloc'))&&/Skid/.test(txt('pdAlloc'))&&/Qty \/ Pallet/.test(txt('pdAlloc'))&&/Gross line/.test(txt('pdAlloc'))&&/110 × 110 × 125/.test(txt('pdAlloc')),'Pallet Allocation: columns Pallet No. · Skid · Qty / Pallet · weights · pallet size');
+  ok(alRows.length===p0.allocations.length&&alRows.length>=3,'2 Pallet Allocation Detail: one row per allocation line ('+alRows.length+')');
+  ok(/Pallet No\./.test(txt('pdAlloc'))&&/Pallet Seq/.test(txt('pdAlloc'))&&/Qty\/ Pallet/.test(txt('pdAlloc'))&&/Gross kg/.test(txt('pdAlloc'))&&/Remark/.test(txt('pdAlloc'))&&/110 × 110 × 125/.test(txt('pdAlloc'))&&/TOTAL/.test(txt('pdAlloc')),'Pallet Allocation Detail: the Slip columns (No. · Model No. · Stack · Qty/Pallet · Pallet Seq · Pallet No. · D×W×H · Gross kg · Remark) and a TOTAL row');
   ok(alRows.every(r=>!r.querySelector('input,select,button')),'Pallet Allocation is read-only (no inputs, selects or buttons)');
   const K={};[...$('pdSum').querySelectorAll('.kpi')].forEach(k=>K[k.children[0].textContent]=k.children[1].textContent);
   const sm=p0.summary;

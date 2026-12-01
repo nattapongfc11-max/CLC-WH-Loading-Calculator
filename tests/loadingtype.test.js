@@ -110,7 +110,7 @@ function thaiLeft(root){const out=[];const wk=root.ownerDocument.createTreeWalke
   ok($('pd3Box').style.display!=='none'&&$('pd3d').querySelectorAll('polygon').length>60&&$('pdSketch').style.display==='none','Plan Detail: the 3D carton picture is drawn · Print Sketch is hidden (Pallet only)');
   w.planDetailClose();
   w.planDetailOpen('PTM-261201-S-012');
-  ok($('pdAllocTitle').textContent==='Pallet Allocation'&&$('pdAlloc').querySelectorAll('tbody tr').length>0&&$('pdSketch').style.display!=='none'&&/Physical Pallet/.test($('pdSum').textContent),'Plan Detail of a Pallet plan is the v3.12 one (title back to Pallet Allocation)');
+  ok($('pdAllocTitle').textContent==='Pallet Allocation Detail'&&$('pdAlloc').querySelectorAll('tbody tr').length>0&&$('pdSketch').style.display!=='none'&&/Physical Pallet/.test($('pdSum').textContent),'Plan Detail of a Pallet plan shows the Slip table again (title back to Pallet Allocation Detail)');
   w.planDetailClose();
   ok(snap()===before,'opening Plan Detail never touches the Calculate form (type, layers, models, allocations)');
 

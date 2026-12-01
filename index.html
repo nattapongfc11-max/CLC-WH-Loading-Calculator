@@ -215,7 +215,7 @@ button,select,input{touch-action:manipulation}
 /* v3.12 Plan Detail */
 .plink{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--navy);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.plink:hover{color:var(--mid)}
 tr.pdrow{cursor:pointer}tr.pdrow:hover td{background:var(--blue2)}
-#planModal .modalbox{max-width:1100px}#planModal .card{margin-top:12px}
+#planModal .modalbox{max-width:1100px}#planModal table.pat{min-width:760px;font-size:13.5px}#planModal .card{margin-top:12px}
 .pdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 14px}.pdkv{display:flex;flex-direction:column}.pdkv span{font-size:11.5px;color:var(--muted)}.pdkv b{font-size:13px;overflow-wrap:anywhere}
 #planModal td.r{text-align:right}#cartonPane td.r{text-align:right}
 /* iPhone / iPad notch + home bar (only has an effect with viewport-fit=cover, i.e. inside the installed app) */
@@ -224,7 +224,7 @@ tr.pdrow{cursor:pointer}tr.pdrow:hover td{background:var(--blue2)}
 .toast{bottom:calc(18px + env(safe-area-inset-bottom))}
 </style></head><body><div id="authScreen" class="auth-screen"><div class="auth-card"><h2>CLC Warehouse</h2><div class="sub">Sign in to access shared warehouse data</div><div id="authLoginBox"><div class="field"><label>Email</label><input id="authEmail" type="email" autocomplete="username" placeholder="name@company.com"></div><div class="field"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Password"></div></div><div id="authMfa" style="display:none"><div class="sub" style="margin-bottom:10px">Two-factor authentication: enter the 6-digit code shown in your authenticator app.</div><div class="field"><label>Authentication code</label><input id="authMfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" onkeydown="if(event.key==='Enter')clcMfaVerify()"></div></div><div id="authError" class="auth-error"></div><div class="auth-actions" id="authActions"><button class="btn" onclick="clcSignIn()">Login</button><button class="btn secondary" id="authSignUpBtn" onclick="clcSignUp()">Create account</button></div><div class="auth-actions" id="authMfaActions" style="display:none"><button class="btn" onclick="clcMfaVerify()">Verify</button></div><button class="btn secondary" id="authLogout" onclick="clcSignOut()" style="display:none;width:100%;margin-top:10px">Logout</button><div class="sub" id="authNote" style="margin-top:14px">New accounts may require email confirmation.</div></div></div><div class="topwrap"><div id="offlineBar" role="status">ออฟไลน์ — แสดงข้อมูลที่โหลดไว้ล่าสุด · บันทึกไม่ได้จนกว่าจะกลับมาออนไลน์</div><header class="top"><img class="toplogo" id="topLogo" alt="Pioneer Manufacturing (Thailand)"><div><h1>Delivery Monitoring and CLC Container Loading</h1><small>Truckplan Delivery, Warehouse Container Loading · Logistics · Shipment</small></div><div style="display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end"><select id="langSel" class="langsel" translate="no" title="Language · ภาษา · 言語" aria-label="Language" onchange="clcSetLang(this.value)"><option value="th">Standard</option><option value="en">English</option><option value="ja">日本語</option></select><div class="status" id="connectionStatus">Connecting to Cloud...</div><button class="btn secondary small bell" id="bellBtn" title="การแจ้งเตือน" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false" style="display:none">🔔<span class="bcount" id="bellCount" style="display:none"></span></button><button class="btn green small" id="updateBtn" style="display:none" title="มีเวอร์ชันใหม่ — กดเพื่อโหลดใหม่">⟳ อัปเดตเวอร์ชัน</button><button class="btn green small" id="installBtn" style="display:none" title="ติดตั้ง CLC เป็นแอปบนเครื่องนี้">⬇ ติดตั้งแอป</button><button class="btn secondary small" id="clcMfaBtn" onclick="clcMfaOpen()" style="display:none" title="Two-factor authentication">2FA</button><button class="btn secondary small" id="clcLogout" onclick="clcSignOut()" style="display:none">Logout</button></div></header><nav><button class="navbtn active" data-page="dashboard">▦ Dashboard</button><button class="navbtn" data-page="mgmt">◈ Management Overview</button><button class="navbtn" data-page="calculate">▤ WH Calculate</button><button class="navbtn" data-page="parts">▣ Part & Packing Master</button><button class="navbtn" data-page="dest">⌖ Destination-Port</button><button class="navbtn" data-page="dimension">◫ WH FG · Dimension</button><button class="navbtn" data-page="schedule">☑ Logistics · Schedule</button><button class="navbtn" data-page="booking">⛟ Delivery Booking</button><button class="navbtn" data-page="history">◷ Loading History</button><button class="navbtn" data-page="users" id="navUsers" style="display:none">👥 Users</button></nav></div><div class="npanel" id="notifyPanel" role="dialog" aria-label="Notifications" hidden><div class="nphead"><b id="npTitle">การแจ้งเตือน</b><button id="npSet" title="ตั้งค่าการแจ้งเตือน" aria-label="Notification settings">⚙</button><button id="npClose" title="ปิด" aria-label="Close">✕</button></div><div id="npBody"></div></div><div class="modal" id="iosModal"><div class="modalbox" style="max-width:440px"><div class="modalhead"><h3>ติดตั้ง CLC บน iPhone / iPad</h3><button class="btn secondary" onclick="closeModal('iosModal')">✕</button></div><ol class="iosSteps"><li>เปิดหน้านี้ใน Safari</li><li>แตะปุ่มแชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ที่แถบด้านล่างหรือด้านบน</li><li>เลือก "เพิ่มลงในหน้าจอโฮม" (Add to Home Screen)</li><li>แตะ "เพิ่ม" แล้วเปิด CLC จากไอคอนบนหน้าจอโฮม</li></ol><div class="note">ถ้าต้องการรับการแจ้งเตือนบน iPhone / iPad ต้องติดตั้งแบบนี้ก่อน และใช้ iOS 16.4 ขึ้นไป</div></div></div><div class="modal" id="planModal"><div class="modalbox"><div class="modalhead"><h3 id="pdTitle">Plan Detail</h3><button class="btn secondary" onclick="planDetailClose()" aria-label="Close">✕</button></div><div id="pdHead"></div>
 <div class="card"><div class="section"><span class="tag">1</span> Shipment Order</div><div id="pdOrder"></div></div>
-<div class="card"><div class="section"><span class="tag">2</span> <span id="pdAllocTitle">Pallet Allocation</span></div><div id="pdAlloc"></div></div>
+<div class="card"><div class="section"><span class="tag">2</span> <span id="pdAllocTitle">Pallet Allocation Detail</span></div><div id="pdAlloc"></div></div>
 <div class="card"><div class="section"><span class="tag">3</span> Container Summary</div><div id="pdSum"></div></div>
 <div class="card"><div class="section"><span class="tag">4</span> Simulate Layout – จำลองการจัดวาง Container</div><div id="pdNoSim" class="sub" style="display:none">แผนนี้ยังไม่มี Pallet Allocation จึงยังไม่มีภาพจำลอง</div>
 <div id="pd3Box"><div class="section s3head" style="font-size:13px;margin-top:4px">3D View · ภาพจำลองการจัดวางในตู้ <span class="tag">3D</span><span style="flex:1"></span><button class="btn secondary small" onclick="PD3.view(-34,30)">มุมเฉียง</button><button class="btn secondary small" onclick="PD3.view(0,86)">มองจากด้านบน</button><button class="btn secondary small" onclick="PD3.view(0,6)">ด้านข้าง</button><button class="btn secondary small" onclick="PD3.view(-90,18)">จากประตูตู้</button><button class="btn secondary small" onclick="PD3.toggleLook()" id="pd3LookBtn">Kraft</button></div><div class="simwrap s3wrap" style="margin-bottom:4px"><svg id="pd3d" class="sim3d" viewBox="0 0 1000 520" role="img" aria-label="3D View" onpointerdown="PD3.down(event)" onpointermove="PD3.move(event)" onpointerup="PD3.up()" onpointercancel="PD3.up()" onwheel="PD3.wheel(event)"></svg></div><div class="topview-legend" id="pdLegend" style="margin-top:6px"></div></div></div>
@@ -946,6 +946,21 @@ function onLogoFile(ev){
   rd.readAsDataURL(f);
 }
 
+// v3.19 Pallet Allocation Detail table: ONE look for the Shipment Detail Slip and for Plan Detail (colours written out, so it needs nothing from either page)
+const ALLOC_CSS=`
+table.pat{width:100%;min-width:0;border-collapse:collapse;font-size:12.5px;line-height:1.25;color:#1f1a1c}
+table.pat th{position:static;background:#A90533;color:#fff;font-weight:700;text-align:left;padding:6px 5px;font-size:11.5px;line-height:1.2;letter-spacing:.03em;white-space:normal}
+table.pat tbody tr td{padding:5px;border-bottom:1px solid #e2d9dc;white-space:nowrap;text-align:left;background:#fff}
+table.pat tbody tr.g1 td{background:#FBEFF2}
+table.pat tfoot tr td{padding:5px;font-size:13px;font-weight:800;background:#FBEFF2;border-bottom:2px solid #A90533;white-space:nowrap}
+table.pat td b{font-weight:800}
+table.pat th.r,table.pat td.r{text-align:right}table.pat th.ctr,table.pat td.ctr{text-align:center}
+table.pat tbody tr td.rkc{white-space:normal;word-break:break-word}
+table.pat thead{display:table-header-group}table.pat tr{break-inside:avoid}
+.rk{display:inline-block;padding:0 7px;border-radius:9px;font-weight:700;font-size:.92em;line-height:1.25;white-space:nowrap}
+.rk.rm{background:#fde4d2;color:#9a3c00;border:1px solid #f3c29c}.rk.mx{background:#fff2b8;color:#6b4e00;border:1px solid #e6cf6a}
+`;
+(function(){try{const st=document.createElement('style');st.id='allocCss';st.textContent=ALLOC_CSS;document.head.appendChild(st)}catch(e){}})();
 const SLIP_CSS=`
 :root{--b:#A90533;--bd:#7A0424;--bt:#FBEFF2;--ink:#1f1a1c;--mut:#6f666a;--ln:#e2d9dc;--ok:#1f7a45;--okt:#E6F4EC;--bad:#B42318;--badt:#FDECEA;--wn:#8a5a00;--wnt:#FFF4D6}
 *{box-sizing:border-box}
@@ -986,14 +1001,24 @@ table.t tfoot td{font-weight:800;background:var(--bt);border-bottom:2px solid va
 table.t tbody tr.g1 td{background:var(--bt)}
 table.t thead{display:table-header-group}table.t tr{break-inside:avoid}
 .r{text-align:right}.ctr{text-align:center}
-/* v3.18 allocation table: big print (readable at 40+) — steps down only for long plans (sm1 / sm2) */
-.sec.big{font-size:17px;margin:12px 0 6px}.sec.big:before{height:18px}.sec.big small{font-size:11.5px}
-table.t.big{font-size:12.5px;line-height:1.35}table.t.big th{font-size:11.5px;padding:6px 5px;line-height:1.2}table.t.big td{padding:5px 5px}
-table.t.big tfoot td{font-size:13px}table.t.big td b{font-weight:800}
-.rk{display:inline-block;padding:0 7px;border-radius:9px;font-weight:700;font-size:11.5px;line-height:1.5;white-space:nowrap}
-.rk.rm{background:#fde4d2;color:#9a3c00;border:1px solid #f3c29c}.rk.mx{background:#fff2b8;color:#6b4e00;border:1px solid #e6cf6a}
-table.t.big td{white-space:nowrap}td.rkc{white-space:normal;word-break:break-word}
-table.t.sm1 td{padding:2px 6px}table.t.sm2 td{padding:.5px 6px;font-size:8.5px;line-height:1.35}table.t.sm2 th{padding:3px 6px}
+${ALLOC_CSS}
+/* v3.19 ONE A4 page: .slip compacts the page chrome; .f0 (biggest type) … .f5 (smallest) step both tables down only as far as the rows need (slipFitTier, re-checked by the print window) */
+.slip{--af:13px;--ap:4.5px;--ah:11.5px;--mf:10.5px;--mp:1.8px}
+.slip.f1{--af:12px;--ap:3.6px;--ah:11px;--mf:10px;--mp:1.4px}
+.slip.f2{--af:11px;--ap:2.7px;--ah:10px;--mf:9.5px;--mp:1.1px}
+.slip.f3{--af:10px;--ap:2px;--ah:9.5px;--mf:9px;--mp:.8px}
+.slip.f4{--af:9px;--ap:1.4px;--ah:8.5px;--mf:8.5px;--mp:.6px}
+.slip.f5{--af:8px;--ap:.8px;--ah:8px;--mf:8px;--mp:.4px}
+.slip table.pat{font-size:var(--af)}.slip table.pat th{font-size:var(--ah);padding:calc(var(--ap) + 1px) 5px}
+.slip table.pat tbody tr td{padding:var(--ap) 5px}.slip table.pat tfoot tr td{padding:var(--ap) 5px;font-size:calc(var(--af) + .5px)}
+.slip table.mt{font-size:var(--mf);line-height:1.25}.slip table.mt th{padding:3px 6px;font-size:calc(var(--mf) - 1px)}.slip table.mt td{padding:var(--mp) 6px}
+.slip .hd{padding-bottom:5px}.slip .logo{flex-basis:50mm;height:12mm}.slip .logo img{max-width:50mm;max-height:12mm}
+.slip .ttl h1{font-size:17px}.slip .ttl .th{font-size:11px}.slip .idbox b{font-size:16px}
+.slip .sec{margin:5px 0 3px;line-height:1.2}.slip .sec.big{font-size:16px;margin:6px 0 3px}.slip .sec.big:before{height:17px}.slip .sec.big small{font-size:11px}
+.slip.f3 .sec.big,.slip.f4 .sec.big,.slip.f5 .sec.big{font-size:14px}
+.g6{grid-template-columns:repeat(6,1fr)}.slip .kp.cmp{margin-top:4px}
+.slip .rmk{min-height:0;margin-top:5px;padding:3px 9px;line-height:1.3}.slip .sign{margin:6mm 0 2mm}
+.slip.f3 .sign,.slip.f4 .sign,.slip.f5 .sign{margin:4mm 0 1mm}
 .rmk{border:1px dashed #c9bcc1;border-radius:6px;padding:6px 9px;min-height:11mm;margin-top:8px;font-size:11px}.rmk b{color:var(--bd)}
 .sign{display:grid;grid-template-columns:repeat(3,1fr);gap:10mm;margin:9mm 0 3mm;break-inside:avoid}
 .sign div{border-top:1px solid #444;text-align:center;padding-top:4px;font-size:10px;color:var(--mut)}.sign b{display:block;color:var(--ink);font-size:10.5px}
@@ -1024,6 +1049,7 @@ table.t.sm1 td{padding:2px 6px}table.t.sm2 td{padding:.5px 6px;font-size:8.5px;l
   body{background:#fff}.bar{display:none}
   .sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}
     .fix{height:277mm;overflow:hidden}
+  .sheet.slip{min-height:277mm}
 }`;
 
 const slipCell=(l,v,cls)=>'<div class="c'+(cls?' '+cls:'')+'"><span>'+l+'</span><b>'+esc(v===undefined||v===null||v===''?'-':v)+'</b></div>';
@@ -1065,29 +1091,40 @@ function slipStackData(p){
     return {by,pos,manual:st.layoutManual,odd:st.positions.length%2===1,floor:st.positions.length,cap:st.cap};
   })}catch(e){return null}
 }
-function slipHtml(p){
-  const carton=ltFromPlan(p)==='carton',CC=carton?withPlanCtx(p,cartonCalc):null;
-  const al=p.allocations||[],sm=p.summary||{},seq=palletSeqOf(al),SK=carton?null:slipStackData(p),SKID=skidLabelsOf(al),PI=carton?null:palletInfoOf(al);
+// v3.19 ONE Pallet Allocation Detail table for the Shipment Detail Slip and for Plan Detail (WH FG → Dimension). tot = {qty,pallets,cbm,gross}
+function allocDetailHtml(p,tot){
+  const al=p.allocations||[],seq=palletSeqOf(al),SK=slipStackData(p),SKID=skidLabelsOf(al),PI=palletInfoOf(al);
   // v3.18 Remark: a Pallet เศษ (partial pallet of ONE Model) and a Mix Pallet (>= 2 Models on one pallet) are named here, then the remark typed on the row
-  const remarkOf=i=>{const g=PI&&PI.byRow.get(i),tag=!g?'':g.kind==='mix'?'<span class="rk mx">'+esc(g.label)+'</span>':g.kind==='rem'?'<span class="rk rm">Pallet เศษ</span>':'',t=String(al[i].remark||'').trim();return tag+(t?(tag?' ':'')+esc(t):'')};
+  const remarkOf=i=>{const g=PI.byRow.get(i),tag=!g?'':g.kind==='mix'?'<span class="rk mx">'+esc(g.label)+'</span>':g.kind==='rem'?'<span class="rk rm">Pallet เศษ</span>':'',t=String(al[i].remark||'').trim();return tag+(t?(tag?' ':'')+esc(t):'')};
   let prev=null,gi=0;
   const rows=al.map((a,i)=>{if(prev!==null&&a.shipmentModel!==prev)gi++;prev=a.shipmentModel;
     return '<tr class="g'+(gi%2)+'"><td class="ctr">'+(i+1)+'</td><td><b>'+esc(a.shipmentModel||'-')+'</b></td><td class="ctr">'+(()=>{const k=SK&&SK.by.get(seq.get(i));return '<span style="white-space:nowrap">'+esc(a.stack||'N')+(k?' · <b class="stk" style="color:#7a1c3a">'+esc(k.tag)+(k.role?' '+k.role:'')+'</b>':'')+'</span>'})()+'</td><td class="r">'+fmt(a.qtyPallet)+'</td><td class="ctr">'+fmt(seq.get(i))+'</td><td class="ctr">'+esc(SKID.get(i)||'-')+'</td><td class="ctr">'+fmt(a.palletD)+' × '+fmt(a.palletW)+' × '+fmt(a.palletH)+'</td><td class="r">'+fmt(a.grossLine)+'</td><td class="rkc">'+remarkOf(i)+'</td></tr>'}).join('');
+  return '<table class="pat"><thead><tr><th class="ctr" style="width:8mm">No.</th><th style="width:39mm">Model No.</th><th class="ctr" style="width:29mm">Stack</th><th class="r" style="width:13mm">Qty/ Pallet</th><th class="ctr" style="width:12mm">Pallet Seq</th><th class="ctr" style="width:14mm">Pallet No.</th><th class="ctr" style="width:31mm">D × W × H (cm)</th><th class="r" style="width:15mm">Gross kg</th><th>Remark</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="3">TOTAL</td><td class="r">'+fmt(tot.qty)+'</td><td class="ctr">'+fmt(tot.pallets)+' plt</td><td></td><td class="ctr">'+fmt(tot.cbm)+' m³</td><td class="r">'+fmt(tot.gross)+'</td><td></td></tr></tfoot></table>';
+}
+// v3.19 one A4 page. Step 0 = biggest type … 5 = smallest. Height of the printed page in mm = base + models x m + pallet rows x a (measured in Chrome, tests/slip319.test.js);
+// the print window re-checks with the real layout (SLIP_FIT_JS) and steps further down if a long Remark / Description wrapped.
+const SLIP_FIT={base:[115.5,113.5,111.5,106.5,104.5,103.5],m:[4.7,4.35,4,3.7,3.4,3.15],a:[6.95,6.15,5.35,4.65,4,3.35],page:277};
+function slipFitTier(nModels,nRows){
+  const F=SLIP_FIT;for(let t=0;t<6;t++)if(F.base[t]+nModels*F.m[t]+nRows*F.a[t]<=F.page)return t;return 5;
+}
+const SLIP_FIT_JS='<script>(function(){var s=document.querySelector(".sheet.slip");if(!s)return;function px(mm){var d=document.createElement("div");d.style.cssText="position:absolute;visibility:hidden;height:"+mm+"mm";document.body.appendChild(d);var h=d.offsetHeight;d.parentNode.removeChild(d);return h}function fit(){var lim=px(297),m=s.style.minHeight,t=+((s.className.match(/\\bf(\\d)\\b/)||[0,0])[1]);s.style.minHeight="0";while(t<5&&s.getBoundingClientRect().height>lim-1){t++;s.className=s.className.replace(/\\bf\\d\\b/,"f"+t)}s.style.minHeight=m}(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(fit)})()<\/script>';
+function slipHtml(p){
+  const carton=ltFromPlan(p)==='carton',CC=carton?withPlanCtx(p,cartonCalc):null;
+  const al=p.allocations||[],sm=p.summary||{};
   const items=noteItems(p);
   const mrows=items.map(r=>'<tr><td class="ctr">'+r.no+'</td><td><b>'+esc(r.model)+'</b></td><td>'+esc(r.desc)+'</td><td class="r">'+fmt(r.plan)+'</td><td class="r">'+fmt(r.qty)+'</td></tr>').join('');
-  const dens=items.length>20?' sm2':items.length>14?' sm1':'';
+  const tier=slipFitTier(items.length,carton?(CC.rows||[]).length:al.length);
   const cont=sm.containerType?sm.containerType+(carton?' · Carton (no pallet) · length '+fmt(Math.round(CC.len))+'/'+fmt(CC.L)+' cm':' · Floor '+fmt(sm.floorUsed)+'/'+fmt(sm.floorCap)+(sm.stackPairs?' · Stack '+sm.stackPairs+' คู่':'')):'';
-  const body='<main class="sheet">'+slipHeader('SHIPMENT DETAIL SLIP','ใบรายละเอียดการจัดส่ง · Warehouse / Logistics',p.planId,'Request '+(dmy(p.requestDate)||'-'))
-    +'<div class="sec">Shipment Information</div><div class="grid g4 cmp">'
-    +slipCell('Plan ID',p.planId,'hl')+slipCell('Request Date',dmy(p.requestDate))+(planDay(p)?slipCell('ETD PTM',dmy(planDay(p))):slipCell('ETD PTM',WAIT_CONF,'wait'))+slipCell('Delivery Time (TH, UTC+7)',planDay(p)?planTime(p):'')
-    +slipCell('Order Type',p.orderType)+slipCell('Ship By',p.shipBy)+slipCell('Shipment Type',p.shipmentType)+slipCell('Container',cont)
-    +slipCell('Destination-Port',p.destination,'s2 hl')+slipCell('Port',p.port,'s2')+'</div>'
+  const body='<main class="sheet slip f'+tier+'">'+slipHeader('SHIPMENT DETAIL SLIP','ใบรายละเอียดการจัดส่ง · Warehouse / Logistics',p.planId,'Request '+(dmy(p.requestDate)||'-'))
+    +'<div class="sec">Shipment Information</div><div class="grid g6 cmp">'
+    +slipCell('Request Date',dmy(p.requestDate))+(planDay(p)?slipCell('ETD PTM',dmy(planDay(p)),'s2'):slipCell('ETD PTM',WAIT_CONF,'s2 wait'))+slipCell('Delivery Time (UTC+7)',planDay(p)?planTime(p):'')+slipCell('Order Type',p.orderType)+slipCell('Ship By',p.shipBy)
+    +slipCell('Shipment Type',p.shipmentType)+slipCell('Container',cont,'s2')+slipCell('Destination-Port',p.destination,'s2 hl')+slipCell('Port',p.port)+'</div>'
     +'<div class="kp cmp"><div><b>'+fmt(sm.models??items.length)+'</b><span>MODELS</span></div><div><b>'+fmt(sm.qty)+'</b><span>QTY</span></div>'+(carton?'<div><b>'+fmt(sm.ctn)+'</b><span>CARTON · NO PALLET</span></div>':'<div><b>'+fmt(sm.pallets)+'</b><span>PHYSICAL PALLET</span></div>')+'<div><b>'+fmt(sm.net)+'</b><span>NET kg</span></div><div><b>'+fmt(sm.gross)+'</b><span>GROSS kg</span></div><div><b>'+fmt(sm.cbm)+'</b><span>CBM m³</span></div></div>'
-    +'<div class="sec">Shipment Model Detail</div><table class="t'+dens+'"><thead><tr><th class="ctr" style="width:9mm">No.</th><th>Model Code</th><th>Description</th><th class="r" style="width:22mm">Plan Qty</th><th class="r" style="width:24mm">Shipment Qty</th></tr></thead><tbody>'+mrows+'</tbody></table>'
-    +(carton?cartonSlipSec(CC,dens):'<div class="sec big">Pallet Allocation Detail <small>แยกสีตาม Model · Gross รวม Tare</small></div><table class="t big"><thead><tr><th class="ctr" style="width:8mm">No.</th><th style="width:39mm">Model No.</th><th class="ctr" style="width:29mm">Stack</th><th class="r" style="width:13mm">Qty/ Pallet</th><th class="ctr" style="width:12mm">Pallet Seq</th><th class="ctr" style="width:14mm">Pallet No.</th><th class="ctr" style="width:31mm">D × W × H (cm)</th><th class="r" style="width:15mm">Gross kg</th><th>Remark</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="3">TOTAL</td><td class="r">'+fmt(sm.qty)+'</td><td class="ctr">'+fmt(sm.pallets)+' plt</td><td></td><td class="ctr">'+fmt(sm.cbm)+' m³</td><td class="r">'+fmt(sm.gross)+'</td><td></td></tr></tfoot></table>')
+    +'<div class="sec">Shipment Model Detail</div><table class="t mt"><thead><tr><th class="ctr" style="width:9mm">No.</th><th>Model Code</th><th>Description</th><th class="r" style="width:22mm">Plan Qty</th><th class="r" style="width:24mm">Shipment Qty</th></tr></thead><tbody>'+mrows+'</tbody></table>'
+    +(carton?cartonSlipSec(CC):'<div class="sec big">Pallet Allocation Detail <small>แยกสีตาม Model · Gross รวม Tare</small></div>'+allocDetailHtml(p,sm))
     +'<div class="rmk"><b>Shipment Remark:</b> '+esc(p.remark||'-')+'</div>'
     +'<div class="sign"><div><b>Prepared by</b>Warehouse</div><div><b>Checked by</b>Logistics</div><div><b>Approved by</b>Supervisor</div></div>'
-    +slipFoot()+'</main>';
+    +slipFoot()+'</main>'+SLIP_FIT_JS;
   return docShell('Shipment Slip '+(p.planId||''),body,'');
 }
 
@@ -2075,9 +2112,9 @@ function planDetailOpen(id){
   $('pdOrder').innerHTML=d.order.length?'<div class="tablewrap"><table style="min-width:560px"><thead><tr><th>Model</th><th>Description</th><th>Plan Qty</th><th>Actual WH Qty</th><th>Ship Qty</th></tr></thead><tbody>'
     +d.order.map(r=>'<tr><td><b>'+esc(r.model)+'</b></td><td>'+esc(r.desc)+'</td><td class="r">'+fq(r.plan)+'</td><td class="r">'+fq(r.actual)+'</td><td class="r"><b>'+fq(r.ship)+'</b></td></tr>').join('')
     +'<tr><td colspan="2"><b>Total</b></td><td class="r"><b>'+fmt(d.order.reduce((s,r)=>s+n(r.plan),0))+'</b></td><td></td><td class="r"><b>'+fmt(d.order.reduce((s,r)=>s+n(r.ship),0))+'</b></td></tr></tbody></table></div>':'<div class="sub">แผนนี้ยังไม่มี Shipment Model</div>';
-  $('pdAllocTitle').textContent=d.carton?'Carton Allocation':'Pallet Allocation';
-  $('pdAlloc').innerHTML=d.carton?cartonTableHtml(d.carton):d.alloc.length?'<div class="tablewrap"><table style="min-width:900px"><thead><tr><th>Pallet No.</th><th>Skid</th><th>Shipment Model</th><th>Packing Model</th><th>Stack</th><th>Qty / Pallet</th><th>Net (kg)</th><th>Gross / Pallet (kg)</th><th>Gross line (kg)</th><th>Pallet size D×W×H (cm)</th><th>Remark</th></tr></thead><tbody>'
-    +d.alloc.map(r=>{const a=r.a,g=r.g;return '<tr class="'+(r.multi?'grp'+(r.first?' grp1':''):'')+'"><td><b>'+esc(g.seq)+'</b>'+(g.kind==='mix'?' <span class="chip mixc">'+esc(g.label)+'</span>':g.kind==='rem'?' <span class="chip remc">Pallet เศษ</span>':'')+'</td><td>'+esc(r.skid)+'</td><td>'+esc(a.shipmentModel||'-')+'</td><td>'+esc(a.packingModel||'-')+'</td><td>'+esc(a.stack||'N')+'</td><td class="r">'+fmt(a.qtyPallet)+'</td><td class="r">'+fmt(a.netKg)+'</td><td class="r">'+fmt(a.grossKgPallet)+'</td><td class="r">'+fmt(a.grossLine)+'</td><td>'+fmt(a.palletD)+' × '+fmt(a.palletW)+' × '+fmt(a.palletH)+'</td><td>'+esc(a.remark||'')+'</td></tr>'}).join('')+'</tbody></table></div>'
+  $('pdAllocTitle').textContent=d.carton?'Carton Allocation':'Pallet Allocation Detail';
+  // v3.19 the same table as the Shipment Detail Slip (allocDetailHtml): No. · Model No. · Stack · Qty/Pallet · Pallet Seq · Pallet No. · D×W×H · Gross · Remark (Pallet เศษ / Mix Pallet N)
+  $('pdAlloc').innerHTML=d.carton?cartonTableHtml(d.carton):d.alloc.length?'<div class="tablewrap" style="max-height:none">'+allocDetailHtml(p,{qty:d.sum.qty,pallets:d.sum.pallets,cbm:d.sum.cbm,gross:d.sum.gross})+'</div>'
     :'<div class="sub">แผนนี้ยังไม่มี Pallet Allocation</div>';
   const s=d.sum,c=d.cont,K=(l,v)=>'<div class="kpi"><div class="sub">'+esc(l)+'</div><div class="metric">'+esc(v)+'</div></div>';
   $('pdSum').innerHTML=d.carton?'<div class="grid">'+K('Total Model',fmt(s.models))+K('Total CTN',fmt(s.ctn))+K('Pallet','Not used')+K('Total Qty',fmt(s.qty))+K('Net Weight',fmt(s.net)+' kg')+K('Gross Weight',fmt(s.gross)+' kg')+K('Total CBM',fmt(s.cbm)+' m³')+K('Tare Applied','0 kg')+'</div>'+cartonContHtml(d.carton):'<div class="grid">'+K('Total Model',fmt(s.models))+K('Total CTN',fmt(s.ctn))+K('Physical Pallet',fmt(s.pallets))+K('Total Qty',fmt(s.qty))+K('Net Weight',fmt(s.net)+' kg')+K('Gross Weight',fmt(s.gross)+' kg')+K('Total CBM',fmt(s.cbm)+' m³')+K('Tare Applied',fmt(s.tare)+' kg')+'</div>'
@@ -3163,10 +3200,10 @@ function cartonContHtml(c){
     +(c.over?'<div class="note" style="margin-top:8px"><b>Over the container length</b> · no room for '+fmt(c.overCtn)+' CTN · ต้องแยกตู้</div>':'');
 }
 function cartonInfoHtml(i){const c=i.carton;return esc(i.type)+' · '+i.L+' × '+i.W+' × '+i.H+' cm · Carton (no pallet) · CTN <b>'+fmt(c.ctn)+'</b> · length used '+fmt(Math.round(c.len))+' / '+fmt(c.L)+' cm'+(c.over?' · <b style="color:var(--red)">no room for '+fmt(c.overCtn)+' CTN</b>':'')+' · ลากเพื่อหมุน · ล้อเมาส์ = ซูม'}
-function cartonSlipSec(c,dens){
+function cartonSlipSec(c){
   const R=x=>Math.round(x*10)/10;
   const rows=c.rows.map((r,i)=>'<tr class="g'+(i%2)+'"><td class="ctr">'+(i+1)+'</td><td><b>'+esc(r.model||'-')+'</b></td><td class="r">'+fmt(r.qty)+'</td><td class="r">'+fmt(r.qc)+'</td><td class="r">'+fmt(r.ctn)+'</td><td class="ctr">'+fmt(r.d)+' × '+fmt(r.w)+' × '+fmt(r.h)+'</td><td class="r">'+fmt(r.net)+'</td><td class="r">'+fmt(r.gross)+'</td><td class="r">'+fmt(r.cbm)+'</td></tr>').join('');
-  return '<div class="sec">Carton Allocation Detail <small>Loose cartons · no pallet · Gross incl. carton packing · length used '+fmt(R(c.len))+' / '+fmt(c.L)+' cm</small></div><table class="t'+dens+'"><thead><tr><th class="ctr" style="width:8mm">No.</th><th>Model No.</th><th class="r" style="width:18mm">Qty</th><th class="r" style="width:16mm">Qty/CTN</th><th class="r" style="width:16mm">CTN</th><th class="ctr" style="width:34mm">D × W × H (cm)</th><th class="r" style="width:19mm">Net kg</th><th class="r" style="width:19mm">Gross kg</th><th class="r" style="width:17mm">CBM m³</th></tr></thead><tbody>'+rows
+  return '<div class="sec big">Carton Allocation Detail <small>Loose cartons · no pallet · Gross incl. carton packing · length used '+fmt(R(c.len))+' / '+fmt(c.L)+' cm</small></div><table class="pat"><thead><tr><th class="ctr" style="width:8mm">No.</th><th>Model No.</th><th class="r" style="width:18mm">Qty</th><th class="r" style="width:16mm">Qty/CTN</th><th class="r" style="width:16mm">CTN</th><th class="ctr" style="width:34mm">D × W × H (cm)</th><th class="r" style="width:19mm">Net kg</th><th class="r" style="width:19mm">Gross kg</th><th class="r" style="width:17mm">CBM m³</th></tr></thead><tbody>'+rows
     +'</tbody><tfoot><tr><td colspan="2">TOTAL</td><td class="r">'+fmt(c.qty)+'</td><td></td><td class="r">'+fmt(c.ctn)+'</td><td></td><td class="r">'+fmt(c.net)+'</td><td class="r">'+fmt(c.gross)+'</td><td class="r">'+fmt(c.cbm)+'</td></tr></tfoot></table>';
 }
 function setLoadingType(){renderCalc()}

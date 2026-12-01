@@ -191,6 +191,19 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.19 – Plan Detail shows the Slip's Pallet Allocation Detail · Shipment Detail Slip on ONE A4 page
+
+**WH FG · ยืนยัน Dimension → Plan Detail → Pallet Allocation Detail.** The table is now the one printed on the Shipment Detail Slip: *No. · Model No. · Stack (Y · Stack ×2) · Qty/Pallet · Pallet Seq · Pallet No. · D × W × H · Gross kg · Remark* (**Pallet เศษ** / **Mix Pallet N** badges + the remark typed on the Model), colour-banded per Model, with a **TOTAL** row (qty · pallets · CBM · gross). Slip and Plan Detail call the same builder (`allocDetailHtml`) and the same style text (`ALLOC_CSS`), so they cannot drift apart. The old Plan Detail columns (Packing Model, Net, Gross / Pallet) are not shown any more. Carton plans keep the Carton Allocation table.
+
+**Shipment Detail Slip fits one A4 page.**
+- Compact page: smaller logo/heading, **Shipment Information in 2 rows of 9 tiles** (Plan ID tile dropped – it is the big code in the header; label is now *Delivery Time (UTC+7)*), tighter Shipment Model Detail, Remark and signature block.
+- **Type size follows the rows.** `slipFitTier(models, pallet rows)` picks the biggest of 6 steps whose page height fits 277 mm: row type 13 / 12 / 11 / 10 / 9 / 8 px (Model Detail 10.5 → 8 px). Examples: 8 Models / 15 rows = 13 px · 7 Models / 20 rows = 12 px · 8 / 25 = 10 px · 12 / 30 = 9 px · 8 / 45 = 8 px. The heights (`SLIP_FIT`) were measured in Chrome's print layout and follow a straight line exactly (height = base + Models × m + rows × a).
+- The print window re-measures the real page when it opens (`SLIP_FIT_JS`) and steps further down if a long Remark or Description wrapped – so a slip never spills a few lines onto page 2. Beyond ≈ 50 pallet rows even the smallest step is too tall and the table continues on page 2 with its header repeated.
+- Carton plans use the same table style and steps.
+- If you change the Slip CSS, re-measure `SLIP_FIT` (print 3 sizes of plan to PDF in Chrome and fit the page height); the print-window check keeps the output safe in the meantime.
+
+No database change in v3.19. Tests: `tests/slip319.test.js` (new), `slip318` / `plandetail` / `loadingtype` updated. Service-worker cache `clc-shell-3.19.0` – hard-refresh (Ctrl+Shift+R) once after the deploy.
+
 ## v3.18 – Shipment Detail Slip: Remark column, larger Pallet Allocation, no Stack Pallet · delivery date from Logistics Firm
 
 **Pallet Allocation Detail (Slip)**
