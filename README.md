@@ -191,6 +191,17 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.17 – app icon with the Pioneer logo
+
+The CLC app icon (desktop / home-screen shortcut, install dialog, notifications, browser tab PNG) now carries the **Pioneer wordmark** in white above the container panel; the container panel and the letters **CLC** are unchanged in colour (brand red `#A90533`, yellow strip).
+
+- Files: `icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (full bleed, artwork inside the 80 % safe zone), `apple-touch-icon.png` (180 px, iOS rounds the corners itself) and `icon-32.png`. File names and `manifest.webmanifest` are unchanged.
+- Source: `icons/icon-source.svg` (vector, text already converted to paths). To rebuild every PNG from the design: `python3 icons/build-icons.py` from the repo root (needs Pillow, fontTools and `rsvg-convert`); the wordmark is read from `PIONEER_LOGO` in `index.html`.
+- Installed apps: the new version (3.17.0) re-downloads the icons. Chrome / Edge refresh the icon of an installed app by themselves after the next start (it can take a day); if the desktop shortcut still shows the old icon, uninstall the app (⋮ → *Uninstall CLC*) and install it again. Android / iOS: remove the icon from the home screen and add it again.
+- The small inline SVG favicon of the browser tab (letters CLC only) is unchanged: the wordmark is not readable at 16 px.
+
+Tests: `tests/pwa.test.js` reads the pixels of the icons (white wordmark above the container panel on every icon, transparent / full-bleed corners, safe zone).
+
 ## v3.16 – Carton: Auto only (Basic v3.13 and the Loading Standard removed) · payload blocks Save
 
 **Carton is now calculated by Auto and nothing else.** The *Carton calculation rule* selector and the whole **Loading Standard (CLC-STD-1.0)** panel (inputs, ten validations V1–V10, result card) and **Basic (v3.13)** were removed from WH Calculate → Carton. What stays:
