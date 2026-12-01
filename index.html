@@ -238,7 +238,7 @@ tr.pdrow{cursor:pointer}tr.pdrow:hover td{background:var(--blue2)}
 เช่น
 ABC-001	1200
 ABC-002	500"></textarea><div class="toolbar" style="margin-top:6px"><button class="btn" onclick="importModels($('pasteBox').value)">Import Models</button><button class="btn secondary" onclick="$('pasteBox').value='';$('pasteResult').innerHTML=''">Clear</button><span class="sub">หรือวางหลายบรรทัดลงช่อง Model Code ได้โดยตรง · Model ที่มีอยู่แล้วจะอัปเดต Qty</span></div></div><div id="pasteResult"></div><div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Model Code</th><th>Description</th><th>Plan Qty</th><th>Actual WH Qty</th><th>WH Calculate Qty</th><th></th></tr></thead><tbody id="shipmentModels"></tbody></table></div></div>
-<div class="card" style="margin-top:14px"><div class="section"><span class="tag">3</span> <span id="allocTitle">Pallet Allocation</span> <span class="tag mid">Warehouse / Hybrid</span></div><div class="row" style="margin-top:10px"><div class="field"><label>Calculated Loading Type</label><select id="loadingType" onchange="setLoadingType()"><option value="pallet">Pallet</option><option value="carton">Carton</option></select></div><div class="field" id="cartonLayersField" style="display:none"><label>Max carton layers (blank = Auto by container height)</label><input id="cartonLayers" type="number" min="1" step="1" placeholder="Auto" onchange="renderCalc()"></div></div><div id="palletPane"><div class="note">Reference Rev.01: Pallet capacity follows Part Master Qty/Pallet × 2 when Pallet Stack = Y. Net weight uses Net Weight/PC. Gross weight uses Part Master Gross Weight/Carton and Gross Weight/Pallet. Pallet Tare = <b>7 kg per physical pallet</b>; a shared Mix Pallet group counts once.</div><div class="toolbar" style="margin:12px 0"><button class="btn secondary" onclick="recalculateAll()">↻ Recalculate from Master</button><button class="btn secondary" onclick="addManualAllocation()">＋ Add Manual Pallet Row</button><button class="btn secondary" id="packingToggle" onclick="togglePackingDetails()">＋ Show Packing Details</button><button class="btn green" onclick="printShipmentSlip()">▤ Print Shipment Slip</button><button class="btn green" id="printSketchBtn" onclick="printSketch()">✎ Print Sketch เตรียมงาน (1 หน้า)</button></div><div class="tablewrap" id="allocationWrap"><table class="allocation"><thead><tr><th>Separate Type Model</th><th class="col-pack">Name</th><th class="col-pack">Pack STD</th><th class="col-pack">Net kg/CTN</th><th class="col-pack">Gross kg/CTN</th><th class="col-pack">Carton D×W×H</th><th title="ลำดับ Pallet ของ Model นั้น / จำนวน Pallet ทั้งหมดของ Model">Skid Pallet No. (No./Total)</th><th>Stack</th><th title="ลำดับ Pallet จริงในตู้ (เลขเดียวกับป้ายบนภาพ 3D / ใบ Slip) · แถวที่อยู่บน Pallet เดียวกัน (Mix Pallet) นับ Seq ซ้ำ · Stack = Y ซ้อน 2 ใบ นับเป็น 1">Pallet Seq</th><th>Qty Before</th><th>Qty/Pallet</th><th>BL Diff</th><th>Net kg/Pallet</th><th>Gross kg/Pallet</th><th>Gross incl. Tare</th><th>Pallet D×W×H</th><th>Remark</th><th></th></tr></thead><tbody id="allocations"></tbody></table></div><div id="mixCalcPanel" class="mix-summary"></div></div><div id="cartonPane" style="display:none"><div class="note"><b>Carton loading (no pallet):</b> the cartons are loaded loose on the container floor, upright (carton height vertical, the base may be turned), in blocks one Model after the other from the head of the container. The orientation that uses the least container length is chosen for each Model. Gross Weight = Net Weight + the packing weight of every carton (Gross kg/CTN − Net) · no Pallet Tare · CBM = carton volume. Pallet data (Stack, Mix Pallet, pallet size) is not used.</div><div class="toolbar" style="margin:12px 0"><button class="btn green" onclick="printShipmentSlip()">▤ Print Shipment Slip</button></div><div class="tablewrap"><table class="allocation"><thead id="cartonHead"></thead><tbody id="cartonAlloc"></tbody></table></div></div></div>
+<div class="card" style="margin-top:14px"><div class="section"><span class="tag">3</span> <span id="allocTitle">Pallet Allocation</span> <span class="tag mid">Warehouse / Hybrid</span></div><div class="row" style="margin-top:10px"><div class="field"><label>Calculated Loading Type</label><select id="loadingType" onchange="setLoadingType()"><option value="pallet">Pallet</option><option value="carton">Carton</option></select></div><div class="field" id="cartonLayersField" style="display:none"><label>Max carton layers (blank = Auto by container height)</label><input id="cartonLayers" type="number" min="1" step="1" placeholder="Auto" onchange="renderCalc()"></div></div><div id="palletPane"><div class="note">Reference Rev.01: Pallet capacity follows Part Master Qty/Pallet × 2 when Pallet Stack = Y. Net weight uses Net Weight/PC. Gross weight uses Part Master Gross Weight/Carton and Gross Weight/Pallet. Pallet Tare = <b>7 kg per physical pallet</b>; a shared Mix Pallet group counts once.</div><div class="toolbar" style="margin:12px 0"><button class="btn secondary" onclick="recalculateAll()">↻ Recalculate from Master</button><button class="btn secondary" onclick="addManualAllocation()">＋ Add Manual Pallet Row</button><button class="btn secondary" id="packingToggle" onclick="togglePackingDetails()">＋ Show Packing Details</button><button class="btn green" onclick="printShipmentSlip()">▤ Print Shipment Slip</button><button class="btn green" id="printSketchBtn" onclick="printSketch()">✎ Print Sketch เตรียมงาน (1 หน้า)</button></div><div class="tablewrap" id="allocationWrap"><table class="allocation"><thead><tr><th>Separate Type Model</th><th class="col-pack">Name</th><th class="col-pack">Pack STD</th><th class="col-pack">Net kg/CTN</th><th class="col-pack">Gross kg/CTN</th><th class="col-pack">Carton D×W×H</th><th title="ลำดับ Pallet ของ Model นั้น / จำนวน Pallet ทั้งหมดของ Model">Skid Pallet No. (No./Total)</th><th>Stack</th><th title="ลำดับ Pallet จริงในตู้ (เลขเดียวกับป้ายบนภาพ 3D / ใบ Slip) · แถวที่อยู่บน Pallet เดียวกัน (Mix Pallet) นับ Seq ซ้ำ · Stack = Y ซ้อน 2 ใบ นับเป็น 1">Pallet Seq</th><th>Qty Before</th><th>Qty/Pallet</th><th>BL Diff</th><th>Net kg/Pallet</th><th>Gross kg/Pallet</th><th>Gross incl. Tare</th><th>Pallet D×W×H</th><th>Remark</th><th></th></tr></thead><tbody id="allocations"></tbody></table></div><div id="mixCalcPanel" class="mix-summary"></div></div><div id="cartonPane" style="display:none"><div class="note"><b>Carton loading (no pallet):</b> the cartons are loaded loose on the container floor, upright (carton height vertical, the base may be turned), in blocks one Model after the other from the head of the container. The orientation that uses the least container length is chosen for each Model. Gross Weight = Net Weight + the packing weight of every carton (Gross kg/CTN − Net) · no Pallet Tare · CBM = carton volume. Pallet data (Stack, Mix Pallet, pallet size) is not used.</div><div class="row" style="margin-top:10px"><div class="field" id="stdRuleField"><label>Carton calculation rule</label><select id="stdRule" onchange="stdSet('rule',this.value)"><option value="basic">Basic · v3.13 container length check</option><option value="standard">Loading Standard CLC-STD-1.0 · limits and validations V1–V10</option></select></div></div><div id="stdPanel" style="display:none"></div><div class="toolbar" style="margin:12px 0"><button class="btn green" onclick="printShipmentSlip()">▤ Print Shipment Slip</button></div><div class="tablewrap"><table class="allocation"><thead id="cartonHead"></thead><tbody id="cartonAlloc"></tbody></table></div><div id="stdResult" style="display:none"></div></div></div>
 <div class="card" style="margin-top:14px"><div class="section"><span class="tag">4</span> Container Summary</div><div class="grid"><div class="kpi"><div class="sub">Total Model</div><div class="metric" id="sModels">0</div></div><div class="kpi"><div class="sub">Total CTN</div><div class="metric" id="sCtn">0</div></div><div class="kpi"><div class="sub">Physical Pallet</div><div class="metric" id="sPallet">0</div></div><div class="kpi"><div class="sub">Total Qty</div><div class="metric" id="sQty">0</div></div><div class="kpi"><div class="sub">Net Weight</div><div class="metric" id="sNet">0 kg</div></div><div class="kpi"><div class="sub">Gross Weight</div><div class="metric" id="sGross">0 kg</div></div><div class="kpi"><div class="sub">Total CBM</div><div class="metric" id="sCbm">0 m³</div></div><div class="kpi"><div class="sub">Tare Applied</div><div class="metric" id="sTare">0 kg</div></div></div><div class="row" style="margin-top:12px"><div class="field"><label>Container Type</label><select id="containerType" onchange="setContainerType()"><option value="40HC">40HC</option><option value="20FT">20FT</option><option value="40FT">40FT</option><option value="45HC">45HC</option><option value="Other">Other (กำหนดเอง)</option></select></div><div class="field"><label>Floor capacity · Layer 1 (ตำแหน่ง)</label><input id="floorCap" type="number" min="1" value="20" disabled onchange="recalcContainer()"></div><div class="field"><label>ความสูงภายในตู้ (cm)</label><input id="contH" type="number" min="100" value="269" disabled onchange="recalcContainer()"></div><div class="field" id="fldStackPallet"><label>ซ้อน Pallet 2 ชั้น</label><label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="stackPallet" checked onchange="renderSummary()" style="width:auto"> ซ้อนเมื่อเกินพื้น (Layer 1 = ผิวเรียบ/หนักกว่า · ตัวบนไม่ต้องเรียบ ขอแค่สูงรวมไม่เกินตู้)</label></div><div class="field" id="fldAutoStack"><label>Stack = Y อัตโนมัติ</label><label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="autoStackY" checked onchange="onAutoStackToggle()" style="width:auto"> ล้นตู้ → ตั้ง Stack = Y ให้อัตโนมัติ</label></div></div><div id="floorStatus"></div><div class="sub" id="sumNote" style="margin-top:10px">Gross Weight = Total Net Weight + (7 kg × Physical Pallet Count). For Mix Pallet groups, tare is counted once per unique group.</div></div>
 <div class="card" style="margin-top:14px"><div class="section"><span class="tag">5</span> Simulate Layout – จำลองการจัดวาง Container</div><div id="simLayout"></div></div>
 </section>
@@ -324,7 +324,7 @@ function renderDashboard(){
   $('recentPlans').innerHTML=rows.length?'<table><thead><tr><th>Date</th><th>Time (TH)</th><th>Plan ID</th><th>Destination</th><th>Port</th><th>Ship By</th><th>Type</th><th>Models</th><th>Pallet</th><th>Qty</th><th>Gross kg</th><th>CBM</th><th>Status vs Plan</th><th></th></tr></thead><tbody>'+rows.map(({p,d})=>{const s=p.summary||{};return '<tr><td>'+esc(dmy(d))+'</td><td>'+esc(planTime(p)||'-')+'</td><td>'+esc(p.planId)+'</td><td>'+esc(p.destination)+'</td><td>'+esc(p.port)+'</td><td>'+esc(p.shipBy)+'</td><td>'+esc(p.shipmentType)+'</td><td>'+fmt(s.models)+'</td><td>'+palTxt(p)+'</td><td>'+fmt(s.qty)+'</td><td>'+fmt(s.gross)+'</td><td>'+fmt(s.cbm)+'</td><td>'+chip(delivInfo(p))+'</td><td><button class="btn secondary small" onclick="loadPlan('+jsq(p.planId)+')">Open</button></td></tr>'}).join('')+'</tbody></table>':'<div class="sub" style="padding:18px">No plans in this period.</div>';
   renderShipType(dated);renderMgmtPerf();
 }
-function newPlan(){models=[];allocations=[];manualStack=[];manualLayout=[];autoStackInfo=null;if($('autoStackY'))$('autoStackY').checked=true;$('reqDate').value=localDay();['orderType','shipBy','shipType','destination','port','shipRemark','planId'].forEach(id=>{const e=$(id);if(e)e.value=''});$('modelSearch').value='';$('planQty').value='';$('actualQty').value='';$('containerType').value='40HC';$('floorCap').value=20;$('floorCap').disabled=true;$('contH').value=269;$('contH').disabled=true;$('stackPallet').checked=true;$('loadingType').value='pallet';$('cartonLayers').value='';renderCalc();showPage('calculate');}
+function newPlan(){models=[];allocations=[];manualStack=[];manualLayout=[];autoStackInfo=null;if($('autoStackY'))$('autoStackY').checked=true;$('reqDate').value=localDay();['orderType','shipBy','shipType','destination','port','shipRemark','planId'].forEach(id=>{const e=$(id);if(e)e.value=''});$('modelSearch').value='';$('planQty').value='';$('actualQty').value='';$('containerType').value='40HC';$('floorCap').value=20;$('floorCap').disabled=true;$('contH').value=269;$('contH').disabled=true;$('stackPallet').checked=true;$('loadingType').value='pallet';$('cartonLayers').value='';STD=stdNew();STD_SIG='';renderCalc();showPage('calculate');}
 function partFor(model){return parts.find(p=>p.model.toLowerCase()===String(model).toLowerCase())}
 function addModel(){let code=$('modelSearch').value.trim(),p=partFor(code),qty=n($('planQty').value),actual=$('actualQty').value===''?null:n($('actualQty').value);if(!p)return alert('Model Code not found in Part Master');if(qty<=0)return alert('Enter Plan Shipment Qty');if(models.some(m=>m.model===code))return alert('This Model already exists');models.push({model:code,planQty:qty,actualQty:actual,packingModel:code});$('modelSearch').value='';$('planQty').value='';$('actualQty').value='';generateAllocations();renderCalc();}
 function effectiveQty(m){return m.actualQty===null||m.actualQty===undefined?m.planQty:n(m.actualQty)}
@@ -762,7 +762,7 @@ function applyPlanAccess(){
   const ok=planEditable(),cs=document.querySelectorAll('#calculate > .card'),note=$('planLockNote');
   const set=(e,lock)=>{if(lock){if(!e.disabled){e.disabled=true;e.dataset.ro='1'}}else if(e.dataset.ro){e.disabled=false;delete e.dataset.ro}};
   [cs[0],cs[1]].forEach(c=>{if(c)c.querySelectorAll('input,select,textarea,button').forEach(e=>set(e,!ok))});
-  if(cs[2])cs[2].querySelectorAll('#allocations input,#allocations select,#allocations button,#cartonLayers,#loadingType,button[onclick^="recalculateAll"],button[onclick^="addManualAllocation"]').forEach(e=>set(e,!ok));
+  if(cs[2])cs[2].querySelectorAll('#allocations input,#allocations select,#allocations button,#cartonLayers,#loadingType,#stdRule,#stdPanel input,#stdPanel select,button[onclick^="recalculateAll"],button[onclick^="addManualAllocation"]').forEach(e=>set(e,!ok));
   if(note)note.style.display=ok?'none':'';
   const sb=$('savePlanBtn');if(sb&&!ok){sb.disabled=true;sb.title='สิทธิ์ของคุณแก้ไขแผนที่บันทึกแล้วไม่ได้ (Slide / Cancel ได้ที่ Delivery Board)'}
 }
@@ -1220,7 +1220,7 @@ function syncContFromShipType(){const k=contKeyOf($('shipType').value);if(k)$('c
 function makePlan(){const p0=makePlan0(),prev=plans.find(x=>x.planId&&x.planId===p0.planId);if(prev)['booking','slides','cancel','createdBy','photoReq','prep','fwd','dimApproval','etd','deliveryTime'].forEach(k=>{if(prev[k]!==undefined)p0[k]=prev[k]});return p0}
 function makePlanBase(){sortAllocationsForMix();applyMixPalletDimensions();return {planId:$('planId').value||'',requestDate:$('reqDate').value,etd:'',deliveryTime:'',orderType:$('orderType').value,shipBy:$('shipBy').value,shipmentType:$('shipType').value,destination:$('destination').value,port:$('port').value,remark:$('shipRemark').value,models,allocations,manualStack:JSON.parse(JSON.stringify(manualStack)),manualLayout:JSON.parse(JSON.stringify(manualLayout||[])),mixPalletCalculation:calculateMixPalletLayouts(),summary:{models:models.length,ctn:allocations.reduce((s,a)=>s+n(a.ctnNo),0),pallets:physicalPalletCount(),qty:allocations.reduce((s,a)=>s+n(a.qtyPallet),0),net:allocations.reduce((s,a)=>s+n(a.netKg),0),tare:physicalPalletCount()*PALLET_TARE_KG,gross:allocations.reduce((s,a)=>s+n(a.grossKgPallet),0)+physicalPalletCount()*PALLET_TARE_KG,cbm:calculateTotalCBM(),containerType:$('containerType').value,floorCap:contCap(),contH:contHeight(),stackOn:!$('stackPallet')||$('stackPallet').checked,autoStackY:!$('autoStackY')||$('autoStackY').checked,floorUsed:planStacking().floorUsed,stackPairs:planStacking().pairs.length}}}
 function savePlan(){if(!models.length)return alert('Please add Shipment Model');{const fo=floorOver();if(fo.over)return alert(fo.msg)}let p=makePlan();p.planId=p.planId||nextPlanId(p,plans.map(x=>x.planId));$('planId').value=p.planId;let idx=plans.findIndex(x=>x.planId===p.planId);if(idx>=0)plans[idx]=p;else plans.push(p);localStorage.setItem('clcPlansV2',JSON.stringify(plans));if(googleConnected){google.script.run.withSuccessHandler(()=>{alert('Saved to Google Sheets');refreshData()}).withFailureHandler(e=>alert('Google Sheets save failed: '+e.message)).saveLoadingPlan(p)}else alert('Saved in this browser only. Deploy through Apps Script to sync Google Sheets.');renderAll();clcAfterPlanSaved(p);newPlan();}
-function loadPlan(id){let p=plans.find(x=>x.planId===id);if(!p)return; $('planId').value=p.planId;$('reqDate').value=p.requestDate||'';$('orderType').value=p.orderType||'';$('shipBy').value=p.shipBy||'';$('shipType').value=p.shipmentType||'';$('destination').value=p.destination||'';syncPorts();$('port').value=p.port||'';$('shipRemark').value=p.remark||'';models=JSON.parse(JSON.stringify(p.models||[]));allocations=JSON.parse(JSON.stringify(p.allocations||[]));manualStack=JSON.parse(JSON.stringify(p.manualStack||[]));manualLayout=JSON.parse(JSON.stringify(p.manualLayout||[]));autoStackInfo=null;$('autoStackY').checked=p.summary?.autoStackY!==false;{const cf=contFieldsOf(p.shipmentType,p.summary);$('containerType').value=cf.ct;$('floorCap').value=cf.cap;$('contH').value=cf.h;$('floorCap').disabled=cf.fixed;$('contH').disabled=cf.fixed}$('stackPallet').checked=p.summary?.stackOn!==false;$('loadingType').value=ltFromPlan(p);$('cartonLayers').value=p.cartonMaxLayers>0?p.cartonMaxLayers:'';renderCalc();showPage('calculate')}
+function loadPlan(id){let p=plans.find(x=>x.planId===id);if(!p)return; $('planId').value=p.planId;$('reqDate').value=p.requestDate||'';$('orderType').value=p.orderType||'';$('shipBy').value=p.shipBy||'';$('shipType').value=p.shipmentType||'';$('destination').value=p.destination||'';syncPorts();$('port').value=p.port||'';$('shipRemark').value=p.remark||'';models=JSON.parse(JSON.stringify(p.models||[]));allocations=JSON.parse(JSON.stringify(p.allocations||[]));manualStack=JSON.parse(JSON.stringify(p.manualStack||[]));manualLayout=JSON.parse(JSON.stringify(p.manualLayout||[]));autoStackInfo=null;$('autoStackY').checked=p.summary?.autoStackY!==false;{const cf=contFieldsOf(p.shipmentType,p.summary);$('containerType').value=cf.ct;$('floorCap').value=cf.cap;$('contH').value=cf.h;$('floorCap').disabled=cf.fixed;$('contH').disabled=cf.fixed}$('stackPallet').checked=p.summary?.stackOn!==false;$('loadingType').value=ltFromPlan(p);$('cartonLayers').value=p.cartonMaxLayers>0?p.cartonMaxLayers:'';STD=Object.assign(stdNew(),JSON.parse(JSON.stringify(p.loadStd||{})));STD_SIG='';renderCalc();showPage('calculate')}
 /* ---------- v3.10 sortable table headers: click a header to sort, click again to reverse; default = Plan ID high → low ---------- */
 const TSORT={};
 const tsDef=tid=>TSORT[tid]||{k:'planId',d:-1};
@@ -2805,6 +2805,315 @@ function s3wheel(e){e.preventDefault();const c=SIM3.cam;c.zoom=Math.max(.6,Math.
 function s3reset(){SIM3.cam=Object.assign({},S3_CAM);s3draw(false)}
 function s3look(m){SIM3.look=m;document.querySelectorAll('.s3look button').forEach(b=>b.classList.toggle('on',b.dataset.look===m));s3draw(false)}
 function s3view(yaw,pitch){const c=SIM3.cam;c.yaw=yaw;c.pitch=pitch;c.zoom=1;s3draw(false)}
+/*LOADSTD-BEGIN*/
+// ---------- v3.14 · CLC World-Class Carton Container Loading Standard (rule set CLC-STD-1.0) ----------
+// Pure engine: millimetres and kilograms, no DOM, no global state. Section numbers refer to the standard document.
+// Nothing is defaulted: a clearance, reserve, BCT or safety factor that is not entered is "not set" (null) and the check says so (never PASS).
+const LoadStd=(function(){
+'use strict';
+const RULESET='CLC-STD-1.0',G=9.80665,AXLE_KG=5460,CG_BAND=5,CG_MAX=10,SPLIT_MAX=60,VOID_GUIDE=150;
+const num=v=>{if(v===null||v===undefined||v==='')return null;const x=Number(v);return isFinite(x)?x:null};
+const nf=(v,d)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:d==null?0:d});
+const pct=v=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v),1)+' %';
+const R1=v=>Math.round(v*10)/10;
+// ---- Section 4: Container Master (type defaults of one carrier; a unit's own plate overrides them) ----
+const CONTAINER_MASTER={
+  '20GP':{L:5900,W:2352,H:2393,doorW:2340,doorH:2292,tare:2300,rating:30480,note:'Hapag-Lloyd 20 GP, 2018 sheet p.9 (30,480 kg planning value)'},
+  '40GP':{L:12032,W:2352,H:2395,doorW:2340,doorH:2292,tare:3750,rating:32500,note:'Hapag-Lloyd 40 ft standard page'},
+  '40HC':{L:12032,W:2350,H:2700,doorW:2340,doorH:2597,tare:3900,rating:32500,note:'Hapag-Lloyd 40 ft high cube page'}
+};
+// unit: values read from the unit's own record / safety approval plate (confirmed=true marks them as the unit's data)
+function container(type,unit){
+  const b=CONTAINER_MASTER[type]||{},u=unit||{},c={type:type,source:'TYPE_DEFAULT'};
+  ['L','W','H','doorW','doorH','tare','rating'].forEach(k=>{const v=num(u[k]);c[k]=v!==null&&v>0?v:(b[k]!==undefined?b[k]:null)});
+  if(u.confirmed)c.source='UNIT';
+  c.payload=c.rating>0&&c.tare!==null?c.rating-c.tare:null;
+  c.volume=c.L*c.W*c.H/1e9;c.floor=c.L*c.W/1e6;c.qref=c.payload>0?c.payload/c.floor:null;
+  return c;
+}
+// ---- Section 6: the six orientations. along = along the container length, across = across the width, h = vertical, up = carton H is vertical (BCT is valid) ----
+function orientations(s){
+  const l=s.l,w=s.w,h=s.h,r=s.restr||'';
+  const all=[{id:'O1',along:l,across:w,h:h,up:true},{id:'O2',along:w,across:l,h:h,up:true},{id:'O3',along:l,across:h,h:w,up:false},{id:'O4',along:h,across:l,h:w,up:false},{id:'O5',along:w,across:h,h:l,up:false},{id:'O6',along:h,across:w,h:l,up:false}];
+  if(r==='any')return all;if(r==='upright-turn')return all.slice(0,2);return all.slice(0,1);   // fixed / as given / missing: the recorded orientation only
+}
+function eff(c,R){
+  const k=a=>{const v=num(R[a]);return v===null?0:Math.max(0,v)};
+  const dW=c.doorW>0?c.doorW-k('clrDoor'):null,dH=c.doorH>0?c.doorH-k('clrDoor'):null;
+  return {Le:c.L-k('clrL'),We:c.W-k('clrW'),He:c.H-k('clrH'),dWe:dW,dHe:dH,clrSet:['clrL','clrW','clrH'].every(a=>num(R[a])!==null)};
+}
+function usable(E,o){const f=fitsOf(E,o);return f.interior&&(f.door||E.dWe===null||E.dHe===null)}
+function fitsOf(E,o){
+  const interior=o.along>0&&o.across>0&&o.h>0&&o.along<=E.Le+1e-9&&o.across<=E.We+1e-9&&o.h<=E.He+1e-9;
+  const door=E.dWe!==null&&E.dHe!==null&&o.across<=E.dWe+1e-9&&o.h<=E.dHe+1e-9;
+  return {interior,door};
+}
+// ---- Section 7 / F5: how many layers the carton may carry. BCT is for the upright carton; no BCT / SF / approval = top of stack only ----
+function strengthOf(s,o){
+  const bct=num(s.bct),sf=num(s.sf),st=s.stackable||'',decl=num(s.nDecl)>0?Math.floor(num(s.nDecl)):null;
+  let top=false,why='';
+  if(st==='no'){top=true;why='no-stack'}
+  else if(!o.up){top=true;why='orientation'}
+  else if(!(bct>0)||!(sf>0)){top=true;why='missing'}
+  else if(st==='limited'&&decl===null){top=true;why='limited'}
+  const allowed=top?0:bct/sf,nBCT=top?1:Math.floor(allowed/(s.m*G)+1e-9)+1;
+  return {top,why,allowed,nBCT,decl,layers:Math.min(nBCT,decl===null?1e9:decl)};
+}
+// ---- column-mixed floor pattern (P2): a columns of orientation A and b columns of orientation B across the width ----
+function mixedBest(E,oa,ob){
+  let best=null;const ca=Math.floor(E.Le/oa.along+1e-9),cb=Math.floor(E.Le/ob.along+1e-9);
+  if(ca<1||cb<1)return null;
+  for(let a=1;a*oa.across<=E.We+1e-9;a++)for(let b=1;a*oa.across+b*ob.across<=E.We+1e-9;b++){
+    const t=a*ca+b*cb,sym=(a%2)+(b%2)<2,width=a*oa.across+b*ob.across;   // same count: prefer a symmetric arrangement across the width, then the wider one
+    if(!best||t>best.n||(t===best.n&&((sym&&!best.sym)||(sym===best.sym&&width>best.width))))best={a,b,n:t,ca,cb,width:width,sym:sym};
+  }
+  return best;
+}
+function colSeq(a,b){   // symmetric across the width where the counts allow it
+  const half=[];let ha=Math.floor(a/2),hb=Math.floor(b/2);
+  while(ha>0||hb>0){if(ha>0){half.push('A');ha--}if(hb>0){half.push('B');hb--}}
+  const mid=[];if(a%2)mid.push('A');if(b%2)mid.push('B');
+  return half.concat(mid,half.slice().reverse());
+}
+// ---- Section 10: the five quantity levels for ONE SKU alone in a container ----
+function capacity(cont,R,s){
+  R=R||{};const E=eff(cont,R),out={sku:s.id,cbm:s.l*s.w*s.h/1e9,theoretical:null,candidates:[],best:null,nGeo:0,nWt:null,nStr:0,nFinal:0,limiting:[],reasons:[]};
+  out.theoretical=out.cbm>0?Math.floor(cont.volume/out.cbm+1e-9):0;
+  if(!(s.l>0&&s.w>0&&s.h>0)){out.reasons.push({code:'V01-F-002',text:'Carton dimensions missing for '+(s.id||'SKU')});return out}
+  if(!(s.m>0)){out.reasons.push({code:'V03-F-002',text:'Gross mass per carton missing for '+(s.id||'SKU')});return out}
+  const dun=num(R.dun)||0,sec=num(R.sec)||0,res=num(R.reserve);
+  out.nWt=cont.payload>0?Math.max(0,Math.floor((cont.payload-dun-sec-(res===null?0:res))/s.m+1e-9)):null;
+  const os=orientations(s),ok=os.filter(o=>usable(E,o));
+  if(!ok.length){out.reasons.push({code:'V02-F-001',text:'No permitted orientation clears the container interior and the door for '+(s.id||'SKU')});return out}
+  const cands=[];
+  ok.forEach(o=>cands.push({kind:'P1',cols:[{o,count:Math.floor(E.We/o.across+1e-9)}],perCol:[Math.floor(E.Le/o.along+1e-9)],o}));
+  [[0,1],[2,3],[4,5]].forEach(p=>{const oa=os[p[0]],ob=os[p[1]];if(!oa||!ob||!ok.includes(oa)||!ok.includes(ob))return;const mb=mixedBest(E,oa,ob);if(mb)cands.push({kind:'P2',mix:mb,oa,ob,o:oa})});
+  cands.forEach(c=>{
+    const o=c.o;c.h=o.h;
+    c.nLayer=c.kind==='P1'?c.cols[0].count*c.perCol[0]:c.mix.n;
+    c.geoLayers=Math.floor(Math.min(E.He,E.dHe===null?E.He:E.dHe)/c.h+1e-9);
+    const st=strengthOf(s,o);c.st=st;
+    c.nGeo=c.nLayer*c.geoLayers;c.nStr=c.nLayer*st.layers;
+    c.nFinal=Math.min(c.nGeo,c.nStr,out.nWt===null?1e9:out.nWt);
+    c.layersUsed=c.nLayer>0?Math.ceil(c.nFinal/c.nLayer):0;
+    c.area=c.kind==='P1'?c.cols[0].count*c.perCol[0]*o.along*o.across:c.mix.a*c.mix.ca*c.oa.along*c.oa.across+c.mix.b*c.mix.cb*c.ob.along*c.ob.across;
+  });
+  // best: highest final quantity, then lower stack, then fewer mixed orientations, then more floor area used (smaller voids)
+  cands.sort((x,y)=>y.nFinal-x.nFinal||x.layersUsed*x.h-y.layersUsed*y.h||(x.kind==='P1'?0:1)-(y.kind==='P1'?0:1)||y.area-x.area);
+  const b=cands[0];out.candidates=cands;out.best=b;
+  out.nGeo=b.nGeo;out.nStr=b.nStr;out.nFinal=b.nFinal;out.nLayer=b.nLayer;out.layersGeo=b.geoLayers;out.layersStrength=b.st.layers;out.nBCT=b.st.nBCT;out.topOnly=b.st.top;out.topWhy=b.st.why;
+  out.single=cands.filter(c=>c.kind==='P1').map(c=>({id:c.o.id,n:c.nLayer}));out.mixedLayer=(cands.find(c=>c.kind==='P2')||{}).nLayer||null;
+  if(out.nWt!==null&&b.nFinal===out.nWt)out.limiting.push('weight');
+  if(b.nFinal===b.nStr)out.limiting.push('strength');
+  if(b.nFinal===b.nGeo)out.limiting.push('geometry');
+  out.fullLayers=b.nLayer>0?Math.floor(b.nFinal/b.nLayer):0;out.partial=b.nFinal-out.fullLayers*b.nLayer;
+  return out;
+}
+// ---- cartons of a floor pattern, layer by layer; the partial top layer is filled from the front by position ----
+function layerSlots(Wint,b){
+  const slots=[];let ys=0;
+  if(b.kind==='P1'){const o=b.o,cnt=b.cols[0].count,per=b.perCol[0],w0=(Wint-cnt*o.across)/2;
+    for(let c=0;c<cnt;c++)for(let k=0;k<per;k++)slots.push({x:o.along*(k+.5),y:w0+o.across*(c+.5),a:o.along,b:o.across,ori:o.id});return slots}
+  const seq=colSeq(b.mix.a,b.mix.b),width=b.mix.width,w0=(Wint-width)/2;ys=w0;
+  seq.forEach(t=>{const o=t==='A'?b.oa:b.ob,cnt=t==='A'?b.mix.ca:b.mix.cb;for(let k=0;k<cnt;k++)slots.push({x:o.along*(k+.5),y:ys+o.across/2,a:o.along,b:o.across,ori:o.id});ys+=o.across});
+  return slots;
+}
+function singleLayout(cont,R,s,cap,N,xStart){
+  const b=cap.best,slots=layerSlots(cont.W,b),out=[];let left=N,layer=0;
+  while(left>0&&slots.length){const use=Math.min(left,slots.length),pick=use===slots.length?slots:slots.slice().sort((p,q)=>p.x-q.x||p.y-q.y).slice(0,use);
+    pick.forEach(p=>out.push({sku:s.id,x:p.x+(xStart||0),y:p.y,z:layer*b.h+b.h/2,a:p.a,b:p.b,h:b.h,m:s.m,seq:1,ori:p.ori}));left-=use;layer++}
+  return out;
+}
+// regular block of cartons: rows along the length x cols across x layers (used for tests and for the plan layout)
+function grid(g){
+  const out=[];for(let l=0;l<g.layers;l++)for(let r=0;r<g.rows;r++)for(let c=0;c<g.cols;c++)
+    out.push({sku:g.sku,x:g.x0+g.a*(r+.5),y:g.y0+g.b*(c+.5),z:(g.z0||0)+g.h*(l+.5),a:g.a,b:g.b,h:g.h,m:g.m,seq:g.seq||1,ori:g.ori||''});
+  return out;
+}
+// a Model's block of the plan: full rows of cols x layers, then the last (part) row built layer by layer
+function blockCartons(r,x0,W,seq){
+  const pl=r.pl,ctn=r.fitCtn,out=[];if(!pl||!pl.fit||ctn<=0)return out;
+  const yy=(W-pl.cols*pl.wf)/2,full=Math.floor(ctn/pl.perRow),rem=ctn-full*pl.perRow,base={sku:r.model,a:pl.lf,b:pl.wf,h:pl.h,m:r.m,seq:seq,ori:pl.ori};
+  if(full>0)out.push(...grid(Object.assign({x0:x0,y0:yy,rows:full,cols:pl.cols,layers:pl.layers},base)));
+  if(rem>0){const xs=x0+full*pl.lf,fl=Math.floor(rem/pl.cols),part=rem%pl.cols;
+    if(fl>0)out.push(...grid(Object.assign({x0:xs,y0:yy,rows:1,cols:pl.cols,layers:fl},base)));
+    if(part>0)out.push(...grid(Object.assign({x0:xs,y0:yy,rows:1,cols:part,layers:1,z0:fl*pl.h},base)));}
+  return out;
+}
+// the plan layout of ONE Model: one orientation per layer (P1), rows across the width, layers limited by the standard; the shortest length wins
+function planBlock(cont,R,s,ctn,maxLayers){
+  const E=eff(cont,R);if(!(ctn>0))return null;
+  if(!(s.l>0&&s.w>0&&s.h>0))return {fit:false,why:'dimensions'};
+  const os=orientations(s),ok=os.filter(o=>usable(E,o));
+  if(!ok.length)return {fit:false,why:os.some(o=>fitsOf(E,o).interior)?'door':'interior'};
+  let best=null;
+  ok.forEach(o=>{
+    const st=strengthOf(s,o),geo=Math.floor(Math.min(E.He,E.dHe===null?E.He:E.dHe)/o.h+1e-9),cols=Math.floor(E.We/o.across+1e-9);
+    const layers=Math.min(geo,st.layers,maxLayers>0?maxLayers:1e9);if(layers<1||cols<1)return;
+    const perRow=cols*layers,rows=Math.ceil(ctn/perRow),len=rows*o.along,cap=Math.floor(E.Le/o.along+1e-9)*perRow;
+    const c={fit:true,o:o.along===s.l&&o.up?'D':(o.along===s.w&&o.up?'W':o.id),ori:o.id,up:o.up,lf:o.along,wf:o.across,h:o.h,cols,layers,perRow,rows,len,st,geo,cap};
+    if(!best||len<best.len-1e-9||(Math.abs(len-best.len)<1e-9&&layers*o.h<best.layers*best.h))best=c;
+  });
+  return best||{fit:false,why:'layers'};
+}
+// ---- Sections 8, 10, 11: the ten validations ----
+function check(id,name){const c={id:id,name:name,result:'PASS',reasons:[]};
+  c.add=function(level,code,text,value,limit){c.reasons.push({level:level,code:code,text:text,value:value,limit:limit});if(level==='FAIL')c.result='FAIL';else if(c.result!=='FAIL')c.result='WARNING'};
+  c.done=function(){const w=c.reasons.find(r=>r.level==='FAIL')||c.reasons.find(r=>r.level==='WARNING');c.code=w?w.code:'V'+c.id.slice(1).padStart(2,'0')+'-P-001';delete c.add;delete c.done;return c};return c}
+const WORST={PASS:0,WARNING:1,FAIL:2};
+function skuLabel(s){return s.id+' '+nf(s.l)+' × '+nf(s.w)+' × '+nf(s.h)+' mm'}
+function evaluate(inp){
+  const C=inp.container,R=inp.rules||{},S=inp.skus||{},K=inp.cartons||[],E=eff(C,R);
+  const out={ruleSet:RULESET,checks:[],metrics:{},empty:!K.length};
+  const hasK=K.length>0;if(!hasK&&!(inp.required||[]).length){out.overall='PASS';return out}
+  const skuIds=[...new Set(K.map(c=>c.sku))],used0=[...new Set(skuIds.concat(inp.required||[]))],used=used0.map(id=>S[id]).filter(Boolean);
+  // ---------- metrics ----------
+  const dun=num(R.dun)||0,sec=num(R.sec)||0,reserve=num(R.reserve);
+  let cargo=0,vol=0,mx=1e18,Mx=-1e18,my=1e18,My=-1e18,Mz=0,sx=0,sy=0,sz=0;
+  K.forEach(c=>{cargo+=c.m;vol+=c.a*c.b*c.h/1e9;sx+=c.m*c.x;sy+=c.m*c.y;sz+=c.m*c.z;mx=Math.min(mx,c.x-c.a/2);Mx=Math.max(Mx,c.x+c.a/2);my=Math.min(my,c.y-c.b/2);My=Math.max(My,c.y+c.b/2);Mz=Math.max(Mz,c.z+c.h/2)});
+  const payloadUsed=cargo+dun+sec,Gross=C.tare!==null?C.tare+payloadUsed:null;
+  const cg={x:sx/cargo,y:sy/cargo,z:sz/cargo},ex=(cg.x-C.L/2)/C.L*100,ey=(cg.y-C.W/2)/C.W*100;
+  const half=(v,mid)=>Math.abs(v-mid)<1e-6?[.5,.5]:(v<mid?[1,0]:[0,1]);
+  let mF=0,mL=0;K.forEach(c=>{const f=half(c.x,C.L/2),l=half(c.y,C.W/2);mF+=c.m*f[0];mL+=c.m*l[0]});
+  const sFront=mF/cargo*100,sRear=100-sFront,sLeft=mL/cargo*100,sRight=100-sLeft;
+  const M=out.metrics={cartons:K.length,cargo:cargo,payloadUsed:payloadUsed,gross:Gross,uw:C.payload>0?payloadUsed/C.payload*100:null,uv:vol/C.volume*100,vol:vol,
+    rvol:C.volume-vol,rpay:C.payload>0?C.payload-payloadUsed:null,occupied:Mx-mx,voidFront:mx,voidDoor:C.L-Mx,cg:cg,ex:ex,ey:ey,cgz:cg.z,sFront:sFront,sRear:sRear,sLeft:sLeft,sRight:sRight,topZ:Mz,qref:C.qref};
+  // ---------- V1 dimension fit ----------
+  {const v=check('V1','Dimension fit');
+    used.forEach(s=>{
+      if(!(s.l>0&&s.w>0&&s.h>0)){v.add('FAIL','V01-F-002','Carton dimensions missing for '+s.id);return}
+      const os=orientations(s);if(!os.some(o=>fitsOf(E,o).interior))v.add('FAIL','V01-F-003','No permitted orientation of '+skuLabel(s)+' fits the interior');
+      if(!(s.restr))v.add('WARNING','V01-W-002','Orientation restriction missing for '+s.id+' (recorded orientation only)');
+    });
+    if(hasK&&Mx-mx>E.Le+1e-6)v.add('FAIL','V01-F-001','Load length '+nf(Mx-mx)+' mm exceeds usable length '+nf(E.Le)+' mm',Mx-mx,E.Le);
+    if(hasK&&My-my>E.We+1e-6)v.add('FAIL','V01-F-001','Load width '+nf(My-my)+' mm exceeds usable width '+nf(E.We)+' mm',My-my,E.We);
+    if(hasK&&Mz>E.He+1e-6)v.add('FAIL','V01-F-001','Load height '+nf(Mz)+' mm exceeds usable height '+nf(E.He)+' mm',Mz,E.He);
+    if(!E.clrSet)v.add('WARNING','V01-W-001','Clearance not set (zero used)');
+    out.checks.push(v.done())}
+  // ---------- V2 door clearance ----------
+  {const v=check('V2','Door clearance');
+    if(E.dWe===null||E.dHe===null)v.add('FAIL','V02-F-004','Door data missing for '+C.type);
+    else{
+      used.forEach(s=>{
+        if(!(s.l>0&&s.w>0&&s.h>0))return;const os=orientations(s),inter=os.filter(o=>fitsOf(E,o).interior);if(!inter.length)return;
+        if(!inter.some(o=>fitsOf(E,o).door)){
+          const o=inter.slice().sort((p,q)=>p.h-q.h)[0],over=o.h-E.dHe,overW=o.across-E.dWe;
+          if(over>0)v.add('FAIL','V02-F-001','Door height exceeded by '+nf(over)+' mm for SKU '+nf(s.l)+' × '+nf(s.w)+' × '+nf(s.h)+' mm',o.h,E.dHe);
+          else v.add('FAIL','V02-F-002','Door width exceeded by '+nf(overW)+' mm for SKU '+nf(s.l)+' × '+nf(s.w)+' × '+nf(s.h)+' mm',o.across,E.dWe);
+        }
+      });
+      const face=hasK?K.filter(c=>c.x+c.a/2>=Mx-1).reduce((t,c)=>Math.max(t,c.z+c.h/2),0):0,lim=Math.min(E.He,E.dHe);
+      if(hasK&&face>lim+1e-6)v.add('FAIL','V02-F-003','Door-end face '+nf(face)+' mm is taller than the door opening '+nf(lim)+' mm',face,lim);
+      M.doorFace=face;M.doorLimit=lim;
+      if(C.source==='TYPE_DEFAULT')v.add('WARNING','V02-W-001','Door data is the type default only (not the unit\'s own record)');
+    }
+    out.checks.push(v.done())}
+  if(hasK){
+  // ---------- V3 payload ----------
+  {const v=check('V3','Payload');
+    if(used.some(s=>!(s.m>0)))v.add('FAIL','V03-F-002','Gross mass per carton missing for '+used.filter(s=>!(s.m>0)).map(s=>s.id).join(', '));
+    if(!(C.payload>0))v.add('FAIL','V03-F-003','Container rating / tare unknown for '+C.type+': payload cannot be checked');
+    else{
+      if(payloadUsed>C.payload+1e-9)v.add('FAIL','V03-F-001','Cargo, dunnage and securing '+nf(payloadUsed)+' kg exceed the payload '+nf(C.payload)+' kg',payloadUsed,C.payload);
+      else if(reserve!==null&&payloadUsed>C.payload-reserve+1e-9)v.add('WARNING','V03-W-001','Load '+nf(payloadUsed)+' kg is inside the '+nf(reserve)+' kg reserve band (limit '+nf(C.payload-reserve)+' kg)',payloadUsed,C.payload-reserve);
+      if(reserve===null)v.add('WARNING','V03-W-003','Payload reserve not set (zero used)');
+      if(C.source==='TYPE_DEFAULT')v.add('WARNING','V03-W-002','Container rating and tare are the type default (not the unit\'s plate)');
+    }
+    out.checks.push(v.done())}
+  // ---------- V4 maximum gross ----------
+  {const v=check('V4','Max gross');
+    if(Gross===null||!(C.rating>0))v.add('FAIL','V04-F-002','Container rating / tare unknown: gross mass cannot be checked');
+    else{
+      const lims=[['container rating',C.rating],['road limit',num(R.limRoad)],['terminal limit',num(R.limTerm)],['vessel limit',num(R.limVessel)]];
+      lims.forEach(l=>{if(l[1]!==null&&Gross>l[1]+1e-9)v.add('FAIL','V04-F-001','Gross '+nf(Gross)+' kg exceeds the '+l[0]+' '+nf(l[1])+' kg',Gross,l[1])});
+      const unk=lims.filter(l=>l[1]===null).map(l=>l[0].replace(' limit',''));
+      if(unk.length)v.add('WARNING','V04-W-001','Unknown limit: '+unk.join(', ')+' (the lowest known limit is used)');
+      if(C.source==='TYPE_DEFAULT')v.add('WARNING','V04-W-002','Container rating is the type default (gross mass UNVERIFIED)');
+    }
+    out.checks.push(v.done())}
+  // ---------- V5 carton stacking: load path from the real layout ----------
+  {const v=check('V5','Carton stacking'),key=x=>Math.round(x*2);
+    const byTop=new Map();K.forEach((c,i)=>{c._t=key(c.z+c.h/2);if(!byTop.has(c._t))byTop.set(c._t,[]);byTop.get(c._t).push(i)});
+    const load=new Array(K.length).fill(0),order=K.map((c,i)=>i).sort((p,q)=>(K[q].z-K[q].h/2)-(K[p].z-K[p].h/2));
+    let floating=0;
+    order.forEach(i=>{const c=K[i],bot=c.z-c.h/2;if(bot<=1)return;
+      const cand=byTop.get(key(bot))||[],ov=[];let tot=0;
+      cand.forEach(j=>{const d=K[j],ox=Math.min(c.x+c.a/2,d.x+d.a/2)-Math.max(c.x-c.a/2,d.x-d.a/2),oy=Math.min(c.y+c.b/2,d.y+d.b/2)-Math.max(c.y-c.b/2,d.y-d.b/2);if(ox>1e-6&&oy>1e-6){ov.push([j,ox*oy]);tot+=ox*oy}});
+      if(tot<c.a*c.b*.999)floating++;
+      const w=c.m*G+load[i];ov.forEach(p=>{load[p[0]]+=w*p[1]/tot});
+    });
+    if(floating)v.add('FAIL','V05-F-004',nf(floating)+' carton(s) are not fully supported by the cartons below (no overhang, no bridging)');
+    const seen={};let maxLoad=0,maxAllowed=0,maxSku='';
+    K.forEach((c,i)=>{
+      const s=S[c.sku]||{id:c.sku},up=c.ori?(c.ori==='O1'||c.ori==='O2'||c.ori===''):true,o={up:up},st=strengthOf(Object.assign({m:c.m},s),o),ld=load[i];
+      if(st.top){
+        if(ld>1e-6){if(!seen[c.sku+'F']){seen[c.sku+'F']=1;
+          if(st.why==='no-stack')v.add('FAIL','V05-F-005','Load above a no-stack / fragile carton ('+c.sku+'): '+nf(ld,1)+' N',ld,0);
+          else v.add('FAIL','V05-F-002',c.sku+' has no verified BCT / safety factor but carries '+nf(ld,1)+' N',ld,0)}}
+        else if(st.why!=='no-stack'&&!seen[c.sku+'W']){seen[c.sku+'W']=1;
+          v.add('WARNING','V05-W-002',(st.why==='orientation'?'BCT is not valid for the turned carton '+c.sku:st.why==='limited'?'Declared layer cap missing for limited-stack '+c.sku:'BCT missing for '+c.sku)+'; limited to top of stack')}
+      }else{
+        if(ld>maxLoad){maxLoad=ld;maxAllowed=st.allowed;maxSku=c.sku}
+        if(ld>st.allowed+1e-6&&!seen[c.sku+'F']){seen[c.sku+'F']=1;v.add('FAIL','V05-F-001',c.sku+': carton load '+nf(ld,1)+' N exceeds BCT ÷ SF = '+nf(st.allowed,1)+' N',ld,st.allowed)}
+        if(String(s.status||'')!=='APPROVED'&&!seen[c.sku+'S']){seen[c.sku+'S']=1;v.add('WARNING','V05-W-003','Strength data of '+c.sku+' is '+(s.status||'not set')+', not APPROVED')}
+      }
+    });
+    M.maxCartonLoad=maxLoad;M.maxCartonAllowed=maxAllowed;M.maxCartonSku=maxSku;M.loads=load;
+    out.checks.push(v.done())}
+  // ---------- V6 floor loading ----------
+  {const v=check('V6','Floor loading');let q=0;
+    const floor=K.filter(c=>c.z-c.h/2<=1);
+    floor.forEach(c=>{let p=0;for(let j=0;j<K.length;j++){const d=K[j];if(Math.abs(c.x-d.x)<d.a/2-1e-6&&Math.abs(c.y-d.y)<d.b/2-1e-6)p+=d.m/(d.a*d.b/1e6)}if(p>q)q=p});
+    M.qmax=q;
+    if(C.qref>0&&q>C.qref+1e-6)v.add('WARNING','V06-W-001','Zone load '+nf(q,1)+' kg/m² is over the uniform reference '+nf(C.qref)+' kg/m² (spread the load or obtain the container operator\'s acceptance)',q,C.qref);
+    if(!(C.qref>0))v.add('WARNING','V06-W-003','Floor reference unknown for '+C.type);
+    const eq=R.equip||'';
+    if(eq==='forklift'){const ax=num(R.axle);if(ax===null)v.add('WARNING','V06-W-002','Laden forklift axle load not entered (equipment data missing)');else if(ax>AXLE_KG)v.add('FAIL','V06-F-001','Laden axle '+nf(ax)+' kg exceeds '+nf(AXLE_KG)+' kg',ax,AXLE_KG)}
+    else if(eq!=='manual')v.add('WARNING','V06-W-002','Loading equipment not stated (equipment data missing)');
+    out.checks.push(v.done())}
+  // ---------- V7 weight distribution ----------
+  {const v=check('V7','Weight distribution');
+    if(!(cargo>0))v.add('FAIL','V07-F-001','Mass or position data missing');
+    else{
+      if(Math.max(sFront,sRear)>SPLIT_MAX+1e-9)v.add('WARNING','V07-W-001',nf(Math.max(sFront,sRear),1)+' % of the mass is in the '+(sFront>sRear?'closed-end':'door-end')+' half (limit '+SPLIT_MAX+' %); a written reason is needed',Math.max(sFront,sRear),SPLIT_MAX);
+      if(Math.max(sLeft,sRight)>SPLIT_MAX+1e-9)v.add('WARNING','V07-W-002',nf(Math.max(sLeft,sRight),1)+' % of the mass is on the '+(sLeft>sRight?'left':'right')+' side (limit '+SPLIT_MAX+' %); a written reason is needed',Math.max(sLeft,sRight),SPLIT_MAX);
+    }
+    out.checks.push(v.done())}
+  // ---------- V8 centre of gravity ----------
+  {const v=check('V8','Centre of gravity');
+    const side=(e,code,name,fcode)=>{const a=Math.abs(e);
+      if(a>CG_MAX+1e-9)v.add('FAIL',fcode,name+' CG offset '+pct(e)+' exceeds the '+CG_MAX+' % limit',e,CG_MAX);
+      else if(a>CG_BAND+1e-9)v.add('WARNING',code,name+' CG offset '+pct(e)+' is between '+CG_BAND+' % and '+CG_MAX+' %; a written reason is needed',e,CG_BAND)};
+    side(ex,'V08-W-001','Longitudinal','V08-F-001');side(ey,'V08-W-002','Transverse','V08-F-002');
+    if(cg.z>=C.H/2-1e-9){if(R.tipOk)v.add('WARNING','V08-W-003','CG height '+nf(cg.z)+' mm is at or above half the height ('+nf(C.H/2,1)+' mm); tipping check recorded as passed',cg.z,C.H/2);
+      else v.add('FAIL','V08-F-003','CG height '+nf(cg.z)+' mm is at or above half the height ('+nf(C.H/2,1)+' mm) and no passing tipping check is recorded',cg.z,C.H/2)}
+    out.checks.push(v.done())}
+  // ---------- V9 cargo securing ----------
+  {const v=check('V9','Cargo securing');const st=R.secStatus||'';
+    M.voids=[];if(mx>1)M.voids.push({where:'closed end',mm:mx});if(C.L-Mx>1)M.voids.push({where:'door end',mm:C.L-Mx});
+    const big=M.voids.filter(x=>x.mm>VOID_GUIDE),vtxt=big.length?' · void '+big.map(x=>nf(x.mm)+' mm at the '+x.where).join(', ')+' needs blocking':'';
+    if(st==='NOT SECURED')v.add('FAIL','V09-F-001','Securing calculation fails: NOT SECURED'+vtxt);
+    else if(st==='SECURED'){
+      if(!R.doorProtected)v.add('FAIL','V09-F-002','Door-end face is not protected (battens / firm face not recorded)'+vtxt);
+      if(!String(R.secRef||'').trim())v.add('WARNING','V09-W-002','SECURED stated without a securing record reference');
+    }else v.add('WARNING','V09-W-001','UNVERIFIED: no securing calculation recorded (friction assumed)'+vtxt);
+    out.checks.push(v.done())}
+  // ---------- V10 loading sequence ----------
+  {const v=check('V10','Loading sequence');
+    const groups={};K.forEach(c=>{if(c.seq){const g=groups[c.seq]||(groups[c.seq]={seq:c.seq,skus:{},n:0,x0:1e18,x1:-1e18,z0:1e18,z1:-1e18,layers:{}});g.skus[c.sku]=1;g.n++;g.x0=Math.min(g.x0,c.x-c.a/2);g.x1=Math.max(g.x1,c.x+c.a/2);g.z0=Math.min(g.z0,c.z-c.h/2);g.z1=Math.max(g.z1,c.z+c.h/2)}});
+    const missing=K.filter(c=>!c.seq).length,list=Object.values(groups).sort((p,q)=>p.seq-q.seq);
+    M.sequence=list.map(g=>({seq:g.seq,skus:Object.keys(g.skus),n:g.n,x0:g.x0,x1:g.x1,z0:g.z0,z1:g.z1}));
+    if(skuIds.length>1&&missing===K.length)v.add('FAIL','V10-F-001','No loading sequence recorded for a mixed load');
+    else if(missing>0&&missing<K.length)v.add('WARNING','V10-W-001','The sequence is only partly recorded ('+nf(missing)+' cartons without a sequence number)');
+    for(let i=1;i<list.length;i++)if(list[i].x0<list[i-1].x0-1){v.add('WARNING','V10-W-002','Sequence '+list[i].seq+' starts nearer the closed end than sequence '+list[i-1].seq+' (loading runs from the closed end to the doors)');break}
+    out.checks.push(v.done())}
+  }
+  out.overall=out.checks.reduce((w,c)=>WORST[c.result]>WORST[w]?c.result:w,'PASS');
+  return out;
+}
+return {RULESET,G,CONTAINER_MASTER,container,orientations,eff,fitsOf,strengthOf,capacity,singleLayout,grid,blockCartons,planBlock,evaluate,nf,pct};
+})();
+/*LOADSTD-END*/
 /* ---------- v3.13 · Calculated Loading Type: Pallet (the logic above, unchanged) · Carton (cartons loaded loose, NO pallet) ---------- */
 // Carton: no Pallet Tare, no pallet size / Mix Pallet / stacking. Weight and CBM are those of the cartons. The cartons stand on the container floor UPRIGHT (carton H = vertical,
 // the base may be turned), one Model after the other from the head of the container, in rows across the width; per Model the orientation that uses the LEAST container length wins.
@@ -2825,7 +3134,7 @@ function cartonPlan(d,w,h,ctn,W,H,maxL){
   });
   return best||{fit:false};
 }
-function cartonCalc(){
+function cartonCalcBasic(){
   const type=$('containerType').value,sp=contSpec(type,contCap(),contHeight()),L=sp.L,W=sp.W,H=sp.H,maxL=cartonLayerLimit(),rows=[];
   models.forEach(m=>{
     const p=partFor(m.packingModel)||partFor(m.model)||{},qty=Math.max(0,effectiveQty(m)),qc=n(p.qtyCarton),d=n(p.cartonD),w=n(p.cartonW),h=n(p.cartonH);
@@ -2855,14 +3164,14 @@ function s3cartons(sc,add,t,kraft){
   const c=sc.carton,W=sc.W,mdl=modelShortFn(c.rows.map(r=>r.model),true),col=m=>kraft?S3_KRAFT:simColor(m);
   sc.labels=[];sc.overLabel=null;let pid=0;
   const draw=(r,x0,yy,ctn,bad)=>{
-    const pl=r.pl,fullRows=Math.floor(ctn/pl.perRow),rem=ctn-fullRows*pl.perRow,wB=pl.cols*pl.wf,o={k:'cargo',model:r.model,stroke:bad?'#dc2626':null,sw:bad?1.6:.6};
+    const pl=r.pl,hh=pl.h||r.h,fullRows=Math.floor(ctn/pl.perRow),rem=ctn-fullRows*pl.perRow,wB=pl.cols*pl.wf,o={k:'cargo',model:r.model,stroke:bad?'#dc2626':null,sw:bad?1.6:.6};
     let top=0;
-    if(fullRows>0){add([x0,yy,0,x0+fullRows*pl.lf,yy+wB,pl.layers*r.h],col(r.model),Object.assign({layers:pl.layers},o));top=pl.layers*r.h}
+    if(fullRows>0){add([x0,yy,0,x0+fullRows*pl.lf,yy+wB,pl.layers*hh],col(r.model),Object.assign({layers:pl.layers},o));top=pl.layers*hh}
     if(rem>0){
       const xs=x0+fullRows*pl.lf,fl=Math.floor(rem/pl.cols),part=rem%pl.cols;
-      if(fl>0)add([xs,yy,0,xs+pl.lf,yy+wB,fl*r.h],col(r.model),Object.assign({layers:fl},o));
-      if(part>0)add([xs,yy,fl*r.h,xs+pl.lf,yy+part*pl.wf,(fl+1)*r.h],col(r.model),Object.assign({layers:1},o));
-      top=Math.max(top,(fl+(part>0?1:0))*r.h);
+      if(fl>0)add([xs,yy,0,xs+pl.lf,yy+wB,fl*hh],col(r.model),Object.assign({layers:fl},o));
+      if(part>0)add([xs,yy,fl*hh,xs+pl.lf,yy+part*pl.wf,(fl+1)*hh],col(r.model),Object.assign({layers:1},o));
+      top=Math.max(top,(fl+(part>0?1:0))*hh);
     }
     return {x1:x0+(fullRows+(rem>0?1:0))*pl.lf,top,wB};
   };
@@ -2883,7 +3192,7 @@ function cartonHeadHtml(){return '<tr><th>Shipment Model</th><th>Description</th
 function cartonRowsHtml(c){
   const R=x=>Math.round(x*10)/10;
   return c.rows.map(r=>{
-    const lay=r.missing?'<span class="chip remc">Carton data missing in Part Master</span>':!r.ctn?'-':(r.pl&&r.pl.fit?fmt(r.pl.cols)+' across × '+fmt(r.pl.layers)+' high · '+fmt(r.pl.rows)+' rows · '+r.pl.o+' along the length':'<span class="chip remc">Carton larger than the container</span>');
+    const lay=r.missing?'<span class="chip remc">Carton data missing in Part Master</span>':!r.ctn?'-':(r.pl&&r.pl.fit?fmt(r.pl.cols)+' across × '+fmt(r.pl.layers)+' high · '+fmt(r.pl.rows)+' rows · '+r.pl.o+' along the length'+(r.pl.note?'<div class="sub">'+esc(r.pl.note)+'</div>':''):'<span class="chip remc">'+(r.pl&&r.pl.why==='door'?'Carton does not pass the door opening':r.pl&&r.pl.why==='layers'?'No layer fits (height / strength)':'Carton larger than the container')+'</span>');
     const len=!r.ctn||r.missing?'-':fmt(R(r.len))+(r.overCtn>0?' <b style="color:var(--red)">· no room for '+fmt(r.overCtn)+' CTN</b>':'');
     return '<tr><td><b>'+esc(r.model)+'</b></td><td>'+esc(r.desc)+'</td><td class="r">'+fmt(r.qty)+'</td><td class="r">'+fmt(r.qc)+'</td><td class="r">'+fmt(r.ctn)+'</td><td>'+fmt(r.d)+' × '+fmt(r.w)+' × '+fmt(r.h)+'</td><td class="r">'+fmt(r.net)+'</td><td class="r">'+fmt(r.gross)+'</td><td class="r">'+fmt(r.cbm)+'</td><td>'+lay+'</td><td class="r">'+len+'</td></tr>';
   }).join('')+(c.rows.length?'<tr><td colspan="2"><b>Total</b></td><td class="r"><b>'+fmt(c.qty)+'</b></td><td></td><td class="r"><b>'+fmt(c.ctn)+'</b></td><td></td><td class="r"><b>'+fmt(c.net)+'</b></td><td class="r"><b>'+fmt(c.gross)+'</b></td><td class="r"><b>'+fmt(c.cbm)+'</b></td><td></td><td class="r"><b>'+fmt(R(c.len))+' / '+fmt(c.L)+'</b></td></tr>':'');
@@ -2892,10 +3201,16 @@ function cartonTableHtml(c){return '<div class="tablewrap"><table style="min-wid
 function renderCartonAlloc(){
   const c=cartonCalc(),h=$('cartonHead'),b=$('cartonAlloc');if(!h||!b)return;
   h.innerHTML=cartonHeadHtml();b.innerHTML=c.rows.length?cartonRowsHtml(c):'<tr><td colspan="11" class="sub">Add a Shipment Model first</td></tr>';
+  renderStdPanel(c);
+}
+function stdBadgeHtml(c){
+  if(!c||c.rule!=='standard'||!c.std||c.std.empty)return '';
+  const o=c.std.overall,codes=c.std.checks.filter(k=>k.result!=='PASS').map(k=>esc(k.id+' '+k.code)).join(' · ');
+  return '<div class="sub" style="margin-top:8px">Loading Standard <b>'+esc(c.std.ruleSet)+'</b> · '+stdChip(o)+(codes?' · '+codes:'')+' · '+(c.feasible?'feasible':'not feasible')+'</div>';
 }
 function cartonContHtml(c){
   return '<div class="sub" style="margin-top:10px">Container <b>'+esc(c.type)+'</b> · '+fmt(c.L)+' × '+fmt(c.W)+' × '+fmt(c.H)+' cm · loose cartons, no pallet · length used <b>'+fmt(Math.round(c.len))+' / '+fmt(c.L)+'</b> cm · volume used '+fmt(Math.round(c.volPct))+'%'+(c.maxL?' · max '+c.maxL+' layers':'')+'</div>'
-    +(c.over?'<div class="note" style="margin-top:8px"><b>Over the container length</b> · no room for '+fmt(c.overCtn)+' CTN · ต้องแยกตู้</div>':'');
+    +(c.over?'<div class="note" style="margin-top:8px"><b>Over the container length</b> · no room for '+fmt(c.overCtn)+' CTN · ต้องแยกตู้</div>':'')+stdBadgeHtml(c);
 }
 function cartonInfoHtml(i){const c=i.carton;return esc(i.type)+' · '+i.L+' × '+i.W+' × '+i.H+' cm · Carton (no pallet) · CTN <b>'+fmt(c.ctn)+'</b> · length used '+fmt(Math.round(c.len))+' / '+fmt(c.L)+' cm'+(c.over?' · <b style="color:var(--red)">no room for '+fmt(c.overCtn)+' CTN</b>':'')+' · ลากเพื่อหมุน · ล้อเมาส์ = ซูม'}
 function cartonSlipSec(c,dens){
@@ -2907,7 +3222,7 @@ function cartonSlipSec(c,dens){
 function setLoadingType(){renderCalc()}
 function applyLoadingTypeUI(){
   const c=ltype()==='carton',show=(id,on)=>{const e=$(id);if(e)e.style.display=on?'':'none'};
-  show('palletPane',!c);show('cartonPane',c);show('cartonLayersField',c);show('fldStackPallet',!c);show('fldAutoStack',!c);
+  show('palletPane',!c);show('cartonPane',c);show('cartonLayersField',c);show('stdRuleField',c);{const sr=$('stdRule');if(sr)sr.value=STD.rule}show('fldStackPallet',!c);show('fldAutoStack',!c);
   const t=$('allocTitle');if(t)t.textContent=c?'Carton Allocation':'Pallet Allocation';
   const k=$('sumNote');if(k){if(!k.dataset.pal)k.dataset.pal=k.textContent;k.textContent=c?'Carton loading: Gross Weight = Total Net Weight + the packing weight of every carton (Gross kg/CTN − Net) · no Pallet Tare · Total CBM = volume of the cartons.':k.dataset.pal}
 }
@@ -2921,9 +3236,10 @@ function renderCartonStatus(){
   if(sb){sb.disabled=fo.over||!planEditable();sb.title=fo.over?fo.msg:(planEditable()?'':'สิทธิ์ของคุณแก้ไขแผนที่บันทึกแล้วไม่ได้ (Slide / Cancel ได้ที่ Delivery Board)')}
   const b=[],big=c.rows.filter(r=>r.ctn&&!r.missing&&r.pl&&!r.pl.fit);
   if(c.missing.length)b.push('<div class="note" style="margin-top:10px"><b>Carton data missing in Part Master:</b> '+c.missing.map(esc).join(', ')+' (Qty/CTN or carton D×W×H) · these Models are not counted in the length check</div>');
-  if(big.length)b.push('<div class="note" style="margin-top:10px"><b>Carton larger than the container:</b> '+big.map(r=>esc(r.model)+' ('+fmt(r.d)+' × '+fmt(r.w)+' × '+fmt(r.h)+' cm)').join(', ')+'</div>');
+  if(big.length)b.push('<div class="note" style="margin-top:10px"><b>'+(big.some(r=>r.pl.why==='door')?'Carton does not pass the door opening':'Carton larger than the container')+':</b> '+big.map(r=>esc(r.model)+' ('+fmt(r.d)+' × '+fmt(r.w)+' × '+fmt(r.h)+' cm)').join(', ')+'</div>');
   if(c.over)b.push('<div class="note" style="margin-top:10px"><b>Over the container length · Save is blocked:</b> cartons use '+fmt(Math.round(c.len))+' / '+fmt(c.L)+' cm ('+esc(c.type)+') · no room for '+fmt(c.overCtn)+' CTN · ต้องแยกตู้</div>');
   else if(c.ctn)b.push('<div class="success" style="margin-top:10px">Carton length used '+fmt(Math.round(c.len))+' / '+fmt(c.L)+' cm ('+esc(c.type)+') · free '+fmt(Math.round(c.free))+' cm · volume used '+fmt(Math.round(c.volPct))+'% · Save allowed.</div>');
+  if(c.rule==='standard'&&c.ctn){const o=c.std.overall;b.push(o==='FAIL'?'<div class="note" style="margin-top:10px"><b>Loading Standard: FAIL</b> · '+c.std.checks.filter(k=>k.result==='FAIL').map(k=>esc(k.id+' '+k.code)).join(' · ')+' · FAIL blocks release (Save stays possible so the plan can be corrected) · details below</div>':'<div class="sub" style="margin-top:10px">Loading Standard: <b>'+o+'</b>'+(o==='WARNING'?' · '+c.std.checks.filter(k=>k.result==='WARNING').map(k=>esc(k.id+' '+k.code)).join(' · ')+' · a WARNING needs a named approver before release':' · every check passed')+'</div>')}
   el.innerHTML=b.join('');
 }
 function renderCartonSim(el){
@@ -2940,9 +3256,134 @@ function renderCartonSim(el){
     +v3+legend+'<div class="sub" style="margin-top:6px">Each label is one Model block with its CTN count. Rows are counted whole: the next Model starts behind the last row of the one before.</div>';
   s3draw(false);
 }
+/* ---------- v3.14 · Carton Loading Standard (CLC-STD-1.0) in WH Calculate: the rule, the inputs, the layout and the ten validations ---------- */
+// Basic = the v3.13 length check (unchanged). Standard = the engine above: orientation rules, door, strength (BCT / SF), weight, CG, floor load, securing, V1–V10.
+// Nothing is defaulted: every field left empty is "not set" and the validations say so (never PASS). The values are stored in the plan (p.loadStd) until the masters exist.
+function stdNew(){return {rule:'basic',pos:'closed',unit:{confirmed:false,tare:'',rating:'',doorW:'',doorH:''},clrL:'',clrW:'',clrH:'',clrDoor:'',reserve:'',dun:'',sec:'',limRoad:'',limTerm:'',limVessel:'',equip:'',axle:'',secStatus:'',secRef:'',doorProtected:false,tipOk:false,reason:'',skus:{}}}
+var STD=stdNew(),STD_SIG='',CC_MEMO={k:'',v:null};
+const STD_SKU0={restr:'',stackable:'',nDecl:'',bct:'',sf:'',status:''};
+const STD_RESTR=[['','not set (as given only)'],['upright-fixed','upright, no turn (This Side Up)'],['upright-turn','upright, base may turn'],['any','any (may lie on its side)']];
+const STD_STACK=[['','not set'],['yes','yes'],['limited','limited (declared layers)'],['no','no (top of stack only)']];
+const STD_STATUS=[['','not set'],['DRAFT','DRAFT'],['MEASURED','MEASURED'],['APPROVED','APPROVED']];
+const STD_EQUIP=[['','not stated'],['manual','by hand / conveyor'],['forklift','forklift enters the container']];
+const STD_SEC=[['','UNVERIFIED (no calculation)'],['SECURED','SECURED (calculation recorded)'],['NOT SECURED','NOT SECURED']];
+function stdIsStd(){return STD.rule==='standard'}
+function stdGet(path){const a=path.split('.');let o=STD;for(const k of a){if(o==null)return '';o=o[k]}return o==null?'':o}
+function stdSet(path,val){
+  const a=path.split('.'),k=a.pop();let o=STD;a.forEach(x=>{o=o[x]});o[k]=val;
+  if(path==='rule'||path==='unit.confirmed')STD_SIG='';
+  renderCalc();
+}
+function stdSku(el,field){const m=el.dataset.m;if(!STD.skus[m])STD.skus[m]=Object.assign({},STD_SKU0);STD.skus[m][field]=el.value;renderCalc()}
+function stdKey(){return JSON.stringify([$('containerType').value,$('floorCap').value,$('contH').value,$('cartonLayers').value,STD,models.map(m=>{const p=partFor(m.packingModel)||partFor(m.model)||{};return [m.model,m.packingModel,effectiveQty(m),p.model,p.qtyCarton,p.cartonD,p.cartonW,p.cartonH,p.grossCarton,p.netPC,p.description]})])}
+const mmUp=x=>Math.ceil(n(x)*10-1e-6);   // cm -> mm, dimensions round up (Section 10)
+function stdContainer(type,sp){
+  const u=STD.unit||{},ov={L:sp.L*10,W:sp.W*10,H:sp.H*10},key={'20FT':'20GP','40FT':'40GP','40HC':'40HC'}[type]||type;
+  ['tare','rating','doorW','doorH'].forEach(k=>{if(n(u[k])>0)ov[k]=n(u[k])});
+  ov.confirmed=!!u.confirmed&&['tare','rating','doorW','doorH'].every(k=>n(u[k])>0);
+  return LoadStd.container(key,ov);
+}
+function stdRules(){
+  const s=STD,v=k=>(s[k]===''||s[k]==null)?null:n(s[k]);
+  return {clrL:v('clrL'),clrW:v('clrW'),clrH:v('clrH'),clrDoor:v('clrDoor'),reserve:v('reserve'),dun:v('dun'),sec:v('sec'),equip:s.equip,axle:v('axle'),limRoad:v('limRoad'),limTerm:v('limTerm'),limVessel:v('limVessel'),secStatus:s.secStatus,secRef:s.secRef,doorProtected:!!s.doorProtected,tipOk:!!s.tipOk};
+}
+function stdSkuOf(m,p){
+  const q=STD.skus[m.model]||STD_SKU0,v=k=>(q[k]===''||q[k]==null)?null:n(q[k]);
+  return {id:m.model,l:mmUp(p.cartonD),w:mmUp(p.cartonW),h:mmUp(p.cartonH),m:n(p.grossCarton),restr:q.restr||'',stackable:q.stackable||'',nDecl:v('nDecl'),bct:v('bct'),sf:v('sf'),status:q.status||''};
+}
+// the engine plans in mm; the carton tables and the 3D picture work in cm
+function stdPlCm(e){return {fit:true,o:e.o,ori:e.ori,up:e.up,lf:e.lf/10,wf:e.wf/10,h:e.h/10,cols:e.cols,layers:e.layers,perRow:e.perRow,rows:e.rows,len:e.len/10,
+  note:e.st.top?'top of stack only · 1 layer ('+(e.st.why==='no-stack'?'stackable = no':e.st.why==='orientation'?'BCT is not valid for a turned carton':e.st.why==='limited'?'declared layer cap missing':'BCT / safety factor not set')+')':
+    e.layers<e.geo?'limited to '+e.layers+' layers · '+(e.st.decl!==null&&e.st.decl<e.st.nBCT?'declared max '+e.st.decl:'BCT ÷ SF allows '+e.st.nBCT)+' (height allows '+e.geo+')':''};}
+function cartonCalc(){
+  if(!stdIsStd())return cartonCalcBasic();
+  const k=stdKey();if(CC_MEMO.k===k)return CC_MEMO.v;
+  const v=cartonCalcStd();CC_MEMO={k:k,v:v};return v;
+}
+function cartonCalcStd(){
+  const type=$('containerType').value,sp=contSpec(type,contCap(),contHeight()),L=sp.L,W=sp.W,H=sp.H,maxL=cartonLayerLimit(),rows=[],skus={},required=[];
+  const cont=stdContainer(type,sp),R=stdRules();
+  models.forEach(m=>{
+    const p=partFor(m.packingModel)||partFor(m.model)||{},qty=Math.max(0,effectiveQty(m)),qc=n(p.qtyCarton),d=n(p.cartonD),w=n(p.cartonW),h=n(p.cartonH);
+    const ctn=qc>0?Math.ceil(qty/qc-1e-9):0,net=n(p.netPC)*qty,pack=Math.max(0,n(p.grossCarton)-n(p.netPC)*qc),gross=n(p.grossCarton)>0?net+ctn*pack:net;
+    const missing=!(qc>0&&d>0&&w>0&&h>0),sku=stdSkuOf(m,p);skus[m.model]=sku;if(ctn>0)required.push(m.model);
+    let plE=null,pl=null;
+    if(ctn>0&&!missing){plE=LoadStd.planBlock(cont,R,sku,ctn,maxL);pl=plE&&plE.fit?stdPlCm(plE):(plE||null)}
+    rows.push({model:m.model,packing:p.model||m.packingModel||m.model,desc:p.description||'',qty,qc,ctn,d,w,h,net,gross,cbm:ctn*d*w*h/1e6,missing,pl,plE,sku,x0:0,len:0,fitCtn:0,overCtn:0});
+  });
+  let x=0;
+  rows.forEach(r=>{
+    r.x0=x;if(!r.ctn||r.missing)return;
+    if(!r.pl||!r.pl.fit){r.overCtn=r.ctn;return}
+    const rowsFit=Math.min(r.pl.rows,Math.floor(Math.max(0,L-x)/r.pl.lf+1e-9));
+    r.fitCtn=Math.min(r.ctn,rowsFit*r.pl.perRow);r.overCtn=r.ctn-r.fitCtn;r.len=rowsFit*r.pl.lf;x+=r.len;
+  });
+  const off=STD.pos==='centre'?Math.max(0,(L-x)/2):0;rows.forEach(r=>{r.x0+=off});
+  const cartons=[];rows.forEach((r,i)=>{if(r.plE&&r.plE.fit&&r.fitCtn>0)cartons.push(...LoadStd.blockCartons({model:r.model,pl:r.plE,fitCtn:r.fitCtn,m:r.sku.m},r.x0*10,cont.W,i+1))});
+  const std=LoadStd.evaluate({container:cont,rules:R,skus:skus,cartons:cartons,required:required});
+  const caps=rows.filter(r=>r.ctn>0&&!r.missing).map(r=>LoadStd.capacity(cont,R,r.sku));
+  const sum=k=>rows.reduce((t,r)=>t+r[k],0),cbm=sum('cbm'),overCtn=sum('overCtn');
+  return {rows,models:rows.length,ctn:sum('ctn'),qty:sum('qty'),net:sum('net'),gross:sum('gross'),cbm,len:x,L,W,H,free:Math.max(0,L-x),overCtn,over:overCtn>0,volPct:cbm/(L*W*H/1e6)*100,missing:rows.filter(r=>r.missing&&r.qty>0).map(r=>r.model),maxL,type,
+    rule:'standard',cont,rules:R,skus,std,caps,feasible:overCtn===0&&std.overall!=='FAIL'&&rows.every(r=>!r.missing||!r.qty)};
+}
+// ---- panel (inputs) and result ----
+function stdOpt(list,val){return list.map(o=>'<option value="'+esc(o[0])+'"'+(String(val)===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('')}
+function stdIn(path,label,ph,tip,w){const v=stdGet(path);return '<div class="field" style="'+(w?'max-width:'+w+';':'')+'"><label title="'+esc(tip||'')+'">'+esc(label)+'</label><input type="number" min="0" step="any" value="'+esc(v)+'" placeholder="'+esc(ph||'not set')+'" onchange="stdSet('+jsq(path)+',this.value)"></div>'}
+function stdSel(path,label,list,tip){return '<div class="field"><label title="'+esc(tip||'')+'">'+esc(label)+'</label><select onchange="stdSet('+jsq(path)+',this.value)">'+stdOpt(list,stdGet(path))+'</select></div>'}
+function stdPanelHtml(){
+  const u=STD.unit,ck=(path,on,label,tip)=>'<div class="field" style="justify-content:flex-end"><label title="'+esc(tip||'')+'" style="display:flex;gap:6px;align-items:center"><input type="checkbox" style="width:auto" '+(on?'checked':'')+' onchange="stdSet('+jsq(path)+',this.checked)"> '+esc(label)+'</label></div>';
+  const head='<tr><th>Shipment Model</th><th>Orientation rule</th><th>Stackable</th><th>BCT (N)</th><th>Safety factor SF</th><th>Max layers declared</th><th>Strength data status</th></tr>';
+  const body=models.map(m=>{const q=STD.skus[m.model]||STD_SKU0,d='data-m="'+esc(m.model)+'"';
+    return '<tr><td><b>'+esc(m.model)+'</b></td><td><select '+d+' onchange="stdSku(this,\'restr\')">'+stdOpt(STD_RESTR,q.restr)+'</select></td><td><select '+d+' onchange="stdSku(this,\'stackable\')">'+stdOpt(STD_STACK,q.stackable)+'</select></td>'
+      +'<td><input '+d+' type="number" min="0" step="any" style="width:90px" value="'+esc(q.bct)+'" placeholder="not set" onchange="stdSku(this,\'bct\')"></td><td><input '+d+' type="number" min="0" step="any" style="width:80px" value="'+esc(q.sf)+'" placeholder="not set" onchange="stdSku(this,\'sf\')"></td>'
+      +'<td><input '+d+' type="number" min="1" step="1" style="width:80px" value="'+esc(q.nDecl)+'" placeholder="no cap" onchange="stdSku(this,\'nDecl\')"></td><td><select '+d+' onchange="stdSku(this,\'status\')">'+stdOpt(STD_STATUS,q.status)+'</select></td></tr>'}).join('');
+  return '<div class="note" style="margin-top:10px"><b>Loading Standard CLC-STD-1.0.</b> Layers are limited by the container height <i>and the door</i>, by the declared layer cap and by BCT ÷ SF; the plan is then checked by ten validations (V1–V10). <b>No value is assumed</b>: a field left empty is "not set", the check says so and can not return PASS. A BCT / SF that is not entered means <i>top of stack only</i> (1 layer). An entered 0 is a value.</div>'
+    +'<div class="section" style="font-size:13px;margin-top:10px">Cartons · strength and orientation (carton specification)</div><div class="tablewrap"><table><thead>'+head+'</thead><tbody>'+(body||'<tr><td colspan="7" class="sub">Add a Shipment Model first</td></tr>')+'</tbody></table></div>'
+    +'<div class="section" style="font-size:13px;margin-top:12px">Container record <span class="sub">· the type default is used until the unit\'s own plate is entered (then V2 / V3 / V4 show a WARNING)</span></div><div class="row">'
+    +stdIn('unit.tare','Tare (kg)','type default','Container tare from the unit\'s plate')+stdIn('unit.rating','Max gross R (kg)','type default','Rating from the CSC safety approval plate')+stdIn('unit.doorW','Door width (mm)','type default','')+stdIn('unit.doorH','Door height (mm)','type default','')+ck('unit.confirmed',!!u.confirmed,'These four values are the unit\'s own record','Tick only when tare, rating and door are the unit\'s own data (fill all four)')+'</div>'
+    +'<div class="section" style="font-size:13px;margin-top:12px">Loading rules <span class="sub">· clearances (mm, total per axis) and payload reserve are set by operations / the packaging engineer</span></div><div class="row">'
+    +stdIn('clrL','Clearance · length','not set','Interior length minus this value is usable')+stdIn('clrW','Clearance · width','not set','')+stdIn('clrH','Clearance · height','not set','')+stdIn('clrDoor','Clearance · door','not set','Subtracted from the door width and height')+stdIn('reserve','Payload reserve (kg)','not set','Margin kept below the payload')+'</div>'
+    +'<div class="row" style="margin-top:8px">'+stdIn('dun','Dunnage (kg)','0','Void fill, timber, air bags: counts to gross mass / VGM')+stdIn('sec','Securing material (kg)','0','Straps, battens, lashings')+stdIn('limRoad','Road gross limit (kg)','unknown','Route master data; unknown = V04-W-001')+stdIn('limTerm','Terminal limit (kg)','unknown','')+stdIn('limVessel','Vessel limit (kg)','unknown','')+'</div>'
+    +'<div class="row" style="margin-top:8px">'+stdSel('equip','Loading equipment',STD_EQUIP,'Floor check: laden axle ≤ 5,460 kg when a forklift enters')+stdIn('axle','Laden forklift axle (kg)','not set','Only when a forklift enters the container')+stdSel('pos','Load position along the length',[['closed','from the closed end'],['centre','centred in the length']],'Position changes the centre of gravity')+'</div>'
+    +'<div class="row" style="margin-top:8px">'+stdSel('secStatus','Cargo securing (V9)',STD_SEC,'SECURED only after a sliding / tipping calculation with a record')+'<div class="field"><label>Securing record reference</label><input type="text" value="'+esc(STD.secRef)+'" placeholder="record / calculation ID" onchange="stdSet(\'secRef\',this.value)"></div>'+ck('doorProtected',!!STD.doorProtected,'Door-end face protected (battens / firm face)','')+ck('tipOk',!!STD.tipOk,'Tipping check passed','Needed when the centre of gravity is at or above half the height')+'</div>'
+    +'<div class="row" style="margin-top:8px"><div class="field" style="flex:1"><label>Written reason (for a WARNING that asks for one)</label><input type="text" value="'+esc(STD.reason)+'" placeholder="e.g. why 62 % of the mass sits in one half" onchange="stdSet(\'reason\',this.value)"></div></div>';
+}
+function stdChip(r){return '<span class="chip '+(r==='PASS'?'ok':r==='WARNING'?'new':'bad')+'">'+r+'</span>'}
+function stdResultHtml(c){
+  const st=c.std,m=st.metrics,N=LoadStd.nf;
+  if(st.empty)return '<div class="sub" style="margin-top:12px">Loading Standard: add a Shipment Model with a quantity first</div>';
+  const rowsV=st.checks.map(k=>{const why=k.reasons.length?k.reasons.map(r=>'<div><code>'+esc(r.code)+'</code> '+esc(r.text)+'</div>').join(''):'<span class="sub">all inputs present and inside the limit</span>';return '<tr><td><b>'+esc(k.id)+'</b> '+esc(k.name)+'</td><td>'+stdChip(k.result)+'</td><td>'+esc(k.code)+'</td><td>'+why+'</td></tr>'}).join('');
+  const kp=(v,l,cls)=>'<div class="kpi'+(cls?' '+cls:'')+'"><b>'+v+'</b><span>'+l+'</span></div>';
+  const kpis='<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:10px 0">'
+    +kp(N(m.cargo)+' kg','Cargo mass')+kp(m.gross===null?'-':N(m.gross)+' kg','Gross G = tare + cargo + dunnage + securing',m.gross!==null&&c.cont.rating>0&&m.gross>c.cont.rating?'wn':'')
+    +kp(m.uw===null?'-':N(m.uw,1)+' %','Payload used (U_w)')+kp(N(m.uv,1)+' %','Volume used (U_v)')
+    +kp(N(m.qmax)+(m.qref?' / '+N(m.qref):'')+' kg/m²','Highest floor zone load / q_ref',m.qref&&m.qmax>m.qref?'wn':'')+kp(LoadStd.pct(m.ex),'CG offset along the length (e_x)',Math.abs(m.ex)>5?'wn':'')+kp(LoadStd.pct(m.ey),'CG offset across the width (e_y)',Math.abs(m.ey)>5?'wn':'')
+    +kp(N(m.cgz)+' mm','CG height (limit '+N(c.cont.H/2)+')')+kp(N(m.sFront,1)+' %','Mass in the closed-end half')+kp(N(m.voidDoor)+' mm','Void to the doors')+'</div>';
+  const why={weight:'weight',strength:'strength (BCT ÷ SF)',geometry:'geometry (height / door)'};
+  const capRows=c.caps.map(k=>{const b=k.best;return '<tr><td><b>'+esc(k.sku)+'</b></td><td class="r">'+N(k.theoretical)+'</td><td>'+(b?(b.kind==='P2'?'column-mixed '+N(k.mixedLayer)+' / layer':'one orientation '+N(k.nLayer)+' / layer')+' · '+N(k.layersGeo)+' layers by height':'-')+'</td><td class="r">'+N(k.nGeo)+'</td><td class="r">'+(k.nWt===null?'-':N(k.nWt))+'</td><td class="r">'+N(k.nStr)+(b?' <span class="sub">('+N(b.st.layers)+' layers)</span>':'')+'</td><td class="r"><b>'+N(k.nFinal)+'</b></td><td>'+(k.reasons.length?esc(k.reasons[0].code+' '+k.reasons[0].text):k.limiting.map(x=>why[x]).join(' + '))+'</td></tr>'}).join('');
+  const seq=(m.sequence||[]).map(s=>'<tr><td class="r">'+s.seq+'</td><td>'+esc(s.skus.join(', '))+'</td><td class="r">'+N(s.n)+'</td><td>'+N(s.x0)+' – '+N(s.x1)+' mm from the closed end</td><td>'+N(s.z0)+' – '+N(s.z1)+' mm above the floor</td></tr>').join('');
+  return '<div class="card" style="margin-top:14px;box-shadow:none"><div class="section" style="font-size:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">Loading Standard result <span class="tag">'+esc(st.ruleSet)+'</span> '+stdChip(st.overall)
+    +(c.feasible?'<span class="chip ok">F13 feasible: all '+N(c.ctn)+' CTN placed, no FAIL</span>':'<span class="chip bad">F13 not feasible'+(c.overCtn?' · no room for '+N(c.overCtn)+' CTN':'')+(st.overall==='FAIL'?' · FAIL':'')+'</span>')+'</div>'
+    +'<div class="tablewrap"><table style="min-width:780px"><thead><tr><th>Validation</th><th>Result</th><th>Code</th><th>Why / inputs · computed value and limit</th></tr></thead><tbody>'+rowsV+'</tbody></table></div>'+kpis
+    +'<div class="section" style="font-size:13px">Quantity levels per Model <span class="sub">· if this Model were loaded alone in this container · final = min(geometric, weight, strength)</span></div><div class="tablewrap"><table style="min-width:780px"><thead><tr><th>Model</th><th>Theoretical (volume, report only)</th><th>Floor pattern</th><th>Geometric</th><th>Weight-limited</th><th>Strength-limited</th><th>Final</th><th>Limited by</th></tr></thead><tbody>'+(capRows||'<tr><td colspan="8" class="sub">-</td></tr>')+'</tbody></table></div>'
+    +'<div class="sub" style="margin-top:6px">The plan layout above uses one orientation per layer (P1) so that Models stay in blocks; column-mixed (P2) and zone-mixed (P3) placement is shown only in the quantity levels. Loading runs from the closed end to the doors.</div>'
+    +(seq?'<div class="section" style="font-size:13px;margin-top:10px">Loading sequence</div><div class="tablewrap"><table><thead><tr><th>Seq</th><th>Model</th><th>CTN</th><th>Zone</th><th>Height</th></tr></thead><tbody>'+seq+'</tbody></table></div>':'')
+    +'<div class="note" style="margin-top:10px">A computed result is not an approval: <b>FAIL blocks release</b>, a <b>WARNING needs a named approver</b>. Assumptions: single drop, route accelerations are not part of V5, the carton gross mass (Part Master Gross kg/CTN) counts for every carton.'+(STD.reason?'<br>Written reason on file: '+esc(STD.reason):'')+'</div></div>';
+}
+function renderStdPanel(c){
+  const pn=$('stdPanel'),rs=$('stdResult'),sel=$('stdRule');if(!pn||!rs)return;
+  if(sel)sel.value=STD.rule;
+  const on=stdIsStd();pn.style.display=on?'':'none';rs.style.display=on?'':'none';
+  if(!on)return;
+  const sig=STD.rule+'|'+models.map(m=>m.model).join('|')+'|'+(ltype());
+  if(sig!==STD_SIG){STD_SIG=sig;pn.innerHTML=stdPanelHtml()}
+  rs.innerHTML=stdResultHtml(c||cartonCalc());
+}
 function ltDecorate(p){
   const lt=ltype();p.loadingType=lt;p.cartonMaxLayers=cartonLayerLimit();p.summary=p.summary||{};p.summary.loadingType=lt;
-  if(lt==='carton'){const c=cartonCalc();Object.assign(p.summary,{models:c.models,ctn:c.ctn,pallets:0,qty:c.qty,net:c.net,tare:0,gross:c.gross,cbm:c.cbm,floorUsed:0,stackPairs:0,lenUsed:Math.round(c.len*10)/10,lenCap:c.L,overCtn:c.overCtn})}
+  if(lt==='carton'){const c=cartonCalc();Object.assign(p.summary,{models:c.models,ctn:c.ctn,pallets:0,qty:c.qty,net:c.net,tare:0,gross:c.gross,cbm:c.cbm,floorUsed:0,stackPairs:0,lenUsed:Math.round(c.len*10)/10,lenCap:c.L,overCtn:c.overCtn});
+    if(JSON.stringify(STD)!==JSON.stringify(stdNew()))p.loadStd=JSON.parse(JSON.stringify(STD));
+    if(c.rule==='standard'){const m=c.std.metrics||{};p.summary.std={rule:'standard',ruleSet:c.std.ruleSet,overall:c.std.overall,feasible:c.feasible,checks:c.std.checks.map(k=>({id:k.id,result:k.result,code:k.code,reasons:k.reasons.map(r=>r.code+' '+r.text)})),metrics:{cargo:m.cargo,gross:m.gross,uw:m.uw,uv:m.uv,qmax:m.qmax,qref:m.qref,ex:m.ex,ey:m.ey,cgx:m.cg&&m.cg.x,cgy:m.cg&&m.cg.y,cgz:m.cgz,sFront:m.sFront,voidDoor:m.voidDoor,maxCartonLoad:m.maxCartonLoad},inputs:{container:c.cont,rules:c.rules,skus:c.skus},at:new Date().toISOString()}}}
   return p;
 }
 function makePlan0(){return ltDecorate(makePlanBase())}
@@ -2957,10 +3398,10 @@ function sceneOfPlan(p){const one=()=>{if(ltype()==='carton'){const sc=cartonSce
 // Run fn with a SAVED plan loaded into the calculation globals EXACTLY like WH Calculate loads it (loadPlan -> renderCalc: same copy, same container fields,
 // same prepareCalc), then put everything back afterwards (synchronous). Every 3D picture / sketch goes through here, so they can not drift from the Calculate form.
 function withPlanCtx(p,fn){
-  const sv={models,allocations,ms:manualStack,ml:manualLayout,ct:$('containerType').value,fc:$('floorCap').value,ch:$('contH').value,sp:$('stackPallet').checked,lt:$('loadingType').value,cl:$('cartonLayers').value},s=p.summary||{};
+  const sv={models,allocations,ms:manualStack,ml:manualLayout,ct:$('containerType').value,fc:$('floorCap').value,ch:$('contH').value,sp:$('stackPallet').checked,lt:$('loadingType').value,cl:$('cartonLayers').value,std:STD},s=p.summary||{};
   models=JSON.parse(JSON.stringify(p.models||[]));allocations=JSON.parse(JSON.stringify(p.allocations||[]));manualStack=JSON.parse(JSON.stringify(p.manualStack||[]));manualLayout=JSON.parse(JSON.stringify(p.manualLayout||[]));
-  const cf=contFieldsOf(p.shipmentType,s);$('containerType').value=cf.ct;$('floorCap').value=cf.cap;$('contH').value=cf.h;$('stackPallet').checked=s.stackOn!==false;$('loadingType').value=ltFromPlan(p);$('cartonLayers').value=p.cartonMaxLayers>0?p.cartonMaxLayers:'';
-  try{prepareCalc();return fn()}finally{$('loadingType').value=sv.lt;$('cartonLayers').value=sv.cl;models=sv.models;allocations=sv.allocations;manualStack=sv.ms;manualLayout=sv.ml;$('containerType').value=sv.ct;$('floorCap').value=sv.fc;$('contH').value=sv.ch;$('stackPallet').checked=sv.sp}
+  const cf=contFieldsOf(p.shipmentType,s);$('containerType').value=cf.ct;$('floorCap').value=cf.cap;$('contH').value=cf.h;$('stackPallet').checked=s.stackOn!==false;$('loadingType').value=ltFromPlan(p);$('cartonLayers').value=p.cartonMaxLayers>0?p.cartonMaxLayers:'';STD=Object.assign(stdNew(),JSON.parse(JSON.stringify(p.loadStd||{})));
+  try{prepareCalc();return fn()}finally{STD=sv.std;$('loadingType').value=sv.lt;$('cartonLayers').value=sv.cl;models=sv.models;allocations=sv.allocations;manualStack=sv.ms;manualLayout=sv.ml;$('containerType').value=sv.ct;$('floorCap').value=sv.fc;$('contH').value=sv.ch;$('stackPallet').checked=sv.sp}
 }
 function renderSimLayout(){
   const el=$('simLayout');if(!el)return;

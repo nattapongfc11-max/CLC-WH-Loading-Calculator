@@ -214,6 +214,31 @@ A Model without carton data in Part Master is flagged and left out of the length
 
 What changes with the type: the Allocation block (Carton Allocation table), Container Summary (Physical Pallet 0, Tare 0 kg), Simulate Layout (3D block per Model, red blocks outside the container for what does not fit), saved plan (`loadingType`, `cartonMaxLayers`; `summary.pallets = 0`, `tare = 0`, `ctn`, `lenUsed`, `lenCap`), **Plan Detail** (Carton Allocation), **Shipment Slip** (Carton Allocation Detail), **Delivery Note** (Carton column), Booking Request text and the plan lists (Pallet column reads "Carton"). **Print Sketch** is Pallet only. No database change (the type travels inside the plan payload / summary JSON); `supabase.js` is unchanged. Test: `tests/loadingtype.test.js`.
 
+## v3.14 – Carton Container Loading Standard (rule set CLC-STD-1.0)
+
+Implements the engineering document *CLC World-Class Carton Container Loading Standard* in **WH Calculate → Carton**. A new selector **Carton calculation rule** chooses:
+
+- **Basic** (default) – the v3.13 length check, exactly as before.
+- **Loading Standard** – layers and orientations follow the standard and the plan is checked by ten validations (V1–V10), each PASS / WARNING / FAIL with a reason code `V<nn>-<P|W|F>-<nnn>`.
+
+What the Standard does (all in `index.html`, between `/*LOADSTD-BEGIN*/` and `/*LOADSTD-END*/`: one pure engine, mm and kg, no DOM):
+
+| Area | Rule |
+|---|---|
+| Orientation (Section 6) | per Model: *upright, no turn* · *upright, base may turn* · *any* (six orientations) · *not set* = the recorded orientation only. A carton must pass the **door** (width × height), not only the interior. |
+| Layers (F5) | `min(floor(height ÷ carton height), declared max layers, n_BCT)`, `n_BCT = floor(BCT ÷ (SF × m × g)) + 1`, g = 9.80665. **No BCT or SF = top of stack only (1 layer)**; a turned carton is top of stack only (BCT is for the upright carton). |
+| Quantity levels (F1–F6, F10) | theoretical (report only) · geometric (P1 one orientation, P2 column-mixed) · weight-limited `floor((P − dunnage − securing − reserve) ÷ m)` · strength-limited · **final = the smallest** |
+| Validations | V1 dimension fit · V2 door · V3 payload · V4 max gross · V5 stacking (load path from the real layout) · V6 floor load / forklift axle · V7 mass split (60 %) · V8 centre of gravity (5 % / 10 %, CG height) · V9 securing · V10 loading sequence. Overall = the worst result. |
+| Missing data | a field left empty is **not set**: the check says so and can never return PASS. **No default** exists for clearance, payload reserve, BCT, safety factor, road / terminal / vessel limit, equipment or securing. An entered 0 is a value. |
+| Container record | type default (20 GP / 40 GP / 40 HC: tare, rating, door) until the unit's own plate is entered and ticked. 45 HC and *Other* have no master data → payload unknown → V3 / V4 FAIL until the plate is entered. |
+| Position | *from the closed end* (as the standard's examples) or *centred in the length*: position alone can change a FAIL into a WARNING (Section 14, Example C). |
+
+Pallet mode, the 7 kg pallet tare and plans saved before v3.14 are untouched. The inputs are stored in the plan (`p.loadStd`); the result (rule set, overall, ten checks, reason codes, the inputs used, CG / floor load / gross, a timestamp) in `p.summary.std`. **No database change** – the future Container / Carton / Rules masters (Phase 0–1 of the roadmap) are still to come, which is why the BCT, SF and clearances are typed per plan for now.
+
+Known limits of this version: the plan layout uses one orientation per layer (P1) with Models in blocks; column-mixed / zone-mixed placement (P2 / P3) and stacking one Model on another appear only in the quantity levels and in the engine tests (Example C), not in the drawn plan. Multi-drop sequences, road axle loads, securing balances (sliding / tipping) and the actual-loading record (Module 12) are not computed. The Standard result is a calculation, not an approval: a FAIL is shown on the plan but does not block *Save* (only cartons with no room do).
+
+Tests: `tests/loadstd.test.js` (engine; the expected values are the numbers printed in Section 14 – Examples A, B, C1–C3, D1 and the BCT sensitivity table – plus every "missing input never gives PASS" rule) and `tests/loadstd-ui.test.js` (rule switch, inputs, layout, panel, save / reopen, 3D, read-only user, languages).
+
 ## v3.12 – Plan Detail: click a plan row to see the whole shipment
 
 On **WH FG · Dimension** and **Logistics · Schedule**, click a row (or the blue Plan ID) to open a **read-only Plan Detail** window with the same four blocks the warehouse sees in WH Calculate:
