@@ -191,6 +191,29 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.13 – Calculated Loading Type: Pallet / Carton
+
+Section 3 of **WH Calculate** has a new selector **Calculated Loading Type**:
+
+- **Pallet** (default) – the existing logic, unchanged (pallet allocation, Mix Pallet, Stack, 7 kg tare per physical pallet, floor positions, pallet 3D). Plans saved before v3.13 are Pallet plans.
+- **Carton** – the cartons are loaded loose on the container floor, **without pallets**.
+
+Carton rules (all figures come from Part Master carton data):
+
+| Item | Rule |
+|---|---|
+| CTN | qty ÷ Qty/CTN, rounded up (a part-filled last carton counts as a carton) |
+| Net weight | Net kg/PC × qty |
+| Gross weight | Net + packing weight of every carton (Gross kg/CTN − Net kg/CTN); **no Pallet Tare** |
+| CBM | CTN × carton D × W × H |
+| Fit in the container | cartons stand upright (carton H vertical), the base may be turned; rows run across the width, Models follow one another from the head of the container; per Model the orientation that uses the least length wins; layers = container height ÷ carton H (or the optional **Max carton layers**) |
+| Over the length | the Save button is blocked and the message says how many CTN have no room (same idea as the pallet floor check) |
+| Not used | pallet size, Stack, Mix Pallet, pallet stacking, the pallet auto-stack |
+
+A Model without carton data in Part Master is flagged and left out of the length check (Save stays allowed). The last row of a Model counts as a whole row, so the length is a safe estimate. Switching Pallet ⇄ Carton never loses pallet data: the Carton view is calculated from the Models.
+
+What changes with the type: the Allocation block (Carton Allocation table), Container Summary (Physical Pallet 0, Tare 0 kg), Simulate Layout (3D block per Model, red blocks outside the container for what does not fit), saved plan (`loadingType`, `cartonMaxLayers`; `summary.pallets = 0`, `tare = 0`, `ctn`, `lenUsed`, `lenCap`), **Plan Detail** (Carton Allocation), **Shipment Slip** (Carton Allocation Detail), **Delivery Note** (Carton column), Booking Request text and the plan lists (Pallet column reads "Carton"). **Print Sketch** is Pallet only. No database change (the type travels inside the plan payload / summary JSON); `supabase.js` is unchanged. Test: `tests/loadingtype.test.js`.
+
 ## v3.12 – Plan Detail: click a plan row to see the whole shipment
 
 On **WH FG · Dimension** and **Logistics · Schedule**, click a row (or the blue Plan ID) to open a **read-only Plan Detail** window with the same four blocks the warehouse sees in WH Calculate:
