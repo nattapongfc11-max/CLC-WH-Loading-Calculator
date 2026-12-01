@@ -23,7 +23,7 @@ setTimeout(async()=>{
   const p=w.makePlan();p.planId='PTM-261201-S-901';p.destination='PEC';p.port='KOSAI';p.shipBy='Sea';p.shipmentType='40HC';p.orderType='OEM';p.requestDate='2026-11-27';
   const sl=w.slipHtml(p);
   const doc=new w.DOMParser().parseFromString(sl,'text/html');
-  const rows=[...doc.querySelectorAll('table.big tbody tr')];
+  const rows=[...doc.querySelectorAll('table.pat tbody tr')];
   const rem=r=>(r.querySelector('td.rkc')||{}).innerHTML||'';
   const byModel=(m,q)=>rows.find(r=>r.children[1].textContent.trim()===m&&Number(r.children[3].textContent.replace(/,/g,''))===q);
 
@@ -37,23 +37,20 @@ setTimeout(async()=>{
   w.allocations[ia].remark='';
 
   // ---------- 2. big table, compact Shipment Information, no Stack Pallet
-  ok(/<table class="t big">/.test(sl)&&/<div class="sec big">Pallet Allocation Detail/.test(sl),'Pallet Allocation Detail: big table + big section title');
+  ok(/<table class="pat">/.test(sl)&&/<div class="sec big">Pallet Allocation Detail/.test(sl),'Pallet Allocation Detail: big table + big section title');
   const css=sl.match(/<style>([\s\S]*?)<\/style>/)[1];
   const fs_=(sel)=>{const m=new RegExp(sel.replace(/[.]/g,'\\.')+'\\{[^}]*font-size:([\\d.]+)px').exec(css);return m?Number(m[1]):0};
-  ok(fs_('table.t.big')>=12&&fs_('table.t')===10&&fs_('.sec.big')>=16&&fs_('.sec')<=13,'font sizes: Pallet Allocation rows '+fs_('table.t.big')+' px (was 10), title '+fs_('.sec.big')+' px (was 12.5)');
-  {const big=[];for(let i=0;i<40;i++)big.push(Object.assign({},w.allocations[0],{shipmentModel:'A'}));
-   const slBig=w.slipHtml(Object.assign({},p,{allocations:big,summary:Object.assign({},p.summary,{pallets:40})}));
-   ok(/<table class="t big">/.test(slBig)&&!/<table class="t big sm/.test(slBig),'40 pallets: the Pallet Allocation table keeps its size (it flows to the next page, it is not shrunk)');}
-  ok(/<div class="grid g4 cmp">/.test(sl)&&/<div class="kp cmp">/.test(sl)&&/\.grid\.cmp \.c\{padding:2px 7px/.test(css)&&/\.grid\.cmp \.c b\{font-size:11px/.test(css),'Shipment Information + KPI strip use the compact style (cells 11 px / 7.5 px labels, was 12.5 / 8.5)');
+  ok(fs_('table.pat')>=12&&/\.slip\{--af:13px/.test(css)&&fs_('table.t')===10&&fs_('.sec.big')>=16&&fs_('.sec')<=13,'font sizes: Pallet Allocation rows '+fs_('table.pat')+' px / 13 px on a short plan (was 10), title '+fs_('.sec.big')+' px (was 12.5)');
+  ok(/<div class="grid g6 cmp">/.test(sl)&&/<div class="kp cmp">/.test(sl)&&/\.grid\.cmp \.c\{padding:2px 7px/.test(css)&&/\.grid\.cmp \.c b\{font-size:11px/.test(css),'Shipment Information + KPI strip use the compact style (cells 11 px / 7.5 px labels, was 12.5 / 8.5)');
   ok(!/Stack Pallet/.test(sl)&&!/Layer 1 · Bottom/.test(sl)&&!/Layer 2 · Top/.test(sl),'the "Stack Pallet" section is not on the Slip');
   ok(/Shipment Remark/.test(sl)&&/Prepared by/.test(sl)&&/Shipment Model Detail/.test(sl),'the rest of the Slip is unchanged (Shipment Model Detail, Remark, signatures)');
 
   // ---------- 3. ETD PTM on the Slip
   ok(cells(sl,'Request Date')&&cells(sl,'Request Date').v==='27/11/2026','Slip: "Request Date" still shows the Log Request Container Date, labelled as the request date');
-  {const e=cells(sl,'ETD PTM'),t=cells(sl,'Delivery Time (TH, UTC+7)');
+  {const e=cells(sl,'ETD PTM'),t=cells(sl,'Delivery Time (UTC+7)');
    ok(e&&e.v==='Wait Log Confirm Schedule'&&/ wait/.test(e.cls)&&t&&t.v==='-','Slip of a plan Logistics has not confirmed: ETD PTM = "Wait Log Confirm Schedule" (not 27/11/2026), Delivery Time "-"');}
   const firm=Object.assign({},p,{fwd:[{confDate:'2026-12-09',confTime:'14:00',at:'2026-11-28T03:00:00Z'}]});
-  {const s=w.slipHtml(firm),e=cells(s,'ETD PTM'),t=cells(s,'Delivery Time (TH, UTC+7)');
+  {const s=w.slipHtml(firm),e=cells(s,'ETD PTM'),t=cells(s,'Delivery Time (UTC+7)');
    ok(e&&e.v==='09/12/2026'&&!/wait/.test(e.cls)&&t&&t.v==='14:00','Slip of a plan Logistics confirmed (Firm): ETD PTM 09/12/2026 and the confirmed time 14:00');}
   {const s=w.slipHtml(Object.assign({},p,{etd:'2026-12-04',deliveryTime:'15:00'})),e=cells(s,'ETD PTM');
    ok(e&&e.v==='04/12/2026','a plan saved before v3.10 keeps the ETD PTM it was saved with (04/12/2026)');}
