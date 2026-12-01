@@ -191,6 +191,47 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.11 – install as an app (mobile + laptop), status notifications
+
+**1. Install as an app (PWA).** The site is now installable and opens in its own window / full screen with the CLC icon.
+
+| Device | How |
+|---|---|
+| Android (Chrome / Edge / Samsung Internet) | press **⬇ ติดตั้งแอป** in the header (or browser menu → *Install app*) |
+| Windows / macOS / Linux (Chrome, Edge) | press **⬇ ติดตั้งแอป**, or the install icon in the address bar |
+| iPhone / iPad (Safari) | **Share** → **Add to Home Screen** – the button opens a short guide. iOS 16.4 or later is needed for notifications, and only the installed app can receive them |
+| Safari on macOS 14+ | File → *Add to Dock* (no button – Safari offers no install event) |
+
+* Files: `manifest.webmanifest`, `sw.js` (service worker), `icons/` (192 / 512 / maskable 512 / Apple 180 / 32 px – a generic container + "CLC" mark, not the Pioneer logo). Everything uses relative paths because GitHub Pages serves the site under `/CLC-WH-Loading-Calculator/`. CSP: `worker-src 'self'`.
+* **Offline:** the page shell opens without a connection (network first with a 4 s fall-back to the stored copy). Data is **not** cached: Supabase and R2 are other origins that the service worker never touches or stores, so a stolen / shared device holds no plan data in a browser cache. While offline a yellow bar says the data may be old and nothing can be saved.
+* **Updates:** a new `sw.js` waits until the user presses **⟳ อัปเดตเวอร์ชัน** (or the toast *โหลดใหม่*) – an open session is never swapped underneath someone filling in a form. The app checks for a new version every hour and whenever it comes to the front.
+* **Release rule:** bump `VERSION` in `sw.js` (= `package.json` version) and keep the `supabase.js?v=N` in `SHELL` equal to the one in `index.html` – `tests/pwa.test.js` fails if they drift.
+* Shortcuts (long-press the icon): Delivery Board, Delivery Booking, Logistics · Schedule. `?page=booking` style links open that page after sign-in (only if the user may see it).
+
+**2. Status notifications (🔔 in the header).** Every plan update that arrives from the cloud (realtime, reload, or coming back online / back to the app after > 30 s) is compared with what the page had before:
+
+| Event | Raised when | Default for |
+|---|---|---|
+| แผนจัดส่งใหม่ | a plan that did not exist before | admin, warehouse |
+| เลื่อนวันส่ง (Slide) | new Slide, or a pending Slide gets its date | all |
+| ยกเลิกแผนจัดส่ง | Cancel | all |
+| ส่งสำเร็จ | booking complete (shows *ส่งช้า* when late) | admin, logistics, viewer |
+| สถานะจัดเตรียมชิ้นงาน | WH sets ready / short | admin, logistics |
+| ยืนยัน Dimension แล้ว | WH FG saves OK / NG | admin, logistics |
+| Forwarder ยืนยัน Schedule | a Logistics Confirm Schedule round is saved / changed | admin, warehouse |
+| ต้องยืนยัน Schedule ใหม่ | a Slide after the Schedule was confirmed | admin, logistics |
+| ใกล้ถึงเวลาส่ง | within 30 / 60 / **120** / 240 min of the (Slide-adjusted) delivery time – plans with a date but no time are skipped | admin, logistics, warehouse |
+| เลยกำหนดส่ง | past the delivery time (≤ 24 h ago), not closed, not cancelled, not waiting for a date | all |
+
+* Each event has its own switch (bell → ⚙); the role only decides the starting set. Settings, list (latest 60) and "already alerted" markers are stored **per user on this device** (`localStorage` key `clc.notify.v1.<user id>`) – not synced between devices.
+* **Your own changes never notify you** (`shipment_plans.updated_by` = you, which also covers the realtime echo). The first load after sign-in is a baseline: nothing pops up, only what is due right now is listed. More than 3 events at once → one summary pop-up instead of a burst. Clock events fire once per plan + schedule (a Slide gives a new schedule, so a new alert).
+* Where it shows: bell list with unread badge (also in the tab title and the app-icon badge where supported), a toast while the app is in front, and – if switched on under *แจ้งเตือนบนอุปกรณ์* – a system notification while the window is in the background. Tapping it focuses the app on the related page. System notification text follows the selected language.
+* **Limit (no server push yet):** notifications are produced by the page itself, so they work while the app is open – including minimised / in the background, subject to the OS (phones may suspend a background tab). When the app is fully closed nothing can be shown; on the next start the list shows what is due. True push while closed needs Web Push (VAPID keys, a `push_subscriptions` table and a sender such as an Edge Function / database webhook) – a production change that is deliberately not part of this release.
+
+**3. Migration.** `supabase/migrations/20261201_forwarder_booking.sql` (v3.10: `plan_delivery_update` accepts `fwd` and `dimApproval`) was applied to the production project on 2026-12-01 and verified (function body, `SECURITY DEFINER`, `search_path`, grants). v3.11 itself has **no database change**.
+
+Tests: `tests/pwa.test.js` (manifest + icons, head tags, CSP, the real `sw.js` run in a sandbox: install / activate / cache strategies / other origins untouched / update / notification click; install button, iOS guide, offline bar, update flow, deep links, languages) and `tests/notify.test.js` (every event kind, own changes, baseline, flood control, role defaults, switches + persistence + per-user isolation, clock events, system notifications, panel, hostile data, languages, and the `supabase.js` wiring with a fake cloud).
+
 ## v3.10 – two working pages, Shipment Information without ETD / time, Admin "สร้าง ID", sortable tables
 
 1. **Shipment Information** no longer asks for *FG Ship Container Date (ETD PTM)* or *Delivery Time*: the schedule is the ETD PTM of the **Logistics Confirm Schedule** (v3.9 derivation). Plans saved by older versions keep their stored `etd` / `delivery_time`; a plan without a confirmed schedule is shown on the Delivery Board by its *Log Request Container Date*, and the Plan ID date part of a new plan follows that date.

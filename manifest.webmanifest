@@ -1,0 +1,26 @@
+{
+  "name": "CLC – Container Loading Calculator",
+  "short_name": "CLC",
+  "description": "Pioneer Manufacturing (Thailand): Delivery Booking, Delivery Board and warehouse container loading plans",
+  "id": "./",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "lang": "th",
+  "dir": "ltr",
+  "theme_color": "#A90533",
+  "background_color": "#A90533",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Delivery Board", "short_name": "Board", "url": "./?page=dashboard&source=shortcut", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Delivery Booking", "short_name": "Booking", "url": "./?page=booking&source=shortcut", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Logistics · Schedule", "short_name": "Schedule", "url": "./?page=schedule&source=shortcut", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}
