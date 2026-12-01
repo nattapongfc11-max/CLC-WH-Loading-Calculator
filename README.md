@@ -191,6 +191,17 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.12 – Plan Detail: click a plan row to see the whole shipment
+
+On **WH FG · Dimension** and **Logistics · Schedule**, click a row (or the blue Plan ID) to open a **read-only Plan Detail** window with the same four blocks the warehouse sees in WH Calculate:
+
+1. **Shipment Order** – models, description, Plan Qty / Actual WH Qty / Ship Qty.
+2. **Pallet Allocation** – pallet no., skid, models, stack flag, qty, net / gross weight, pallet size (Pallet เศษ and Mix Pallet marked).
+3. **Container Summary** – total model, CTN, physical pallet, qty, net / gross weight, CBM, tare, container size and Layer 1 usage.
+4. **Simulate Layout** – the 3D container drawing with view presets (isometric, top, side, from door) and the Kraft toggle.
+
+Rules: the numbers come from the saved plan and are calculated with the same engine as WH Calculate (`withPlanCtx` loads the plan, calculates, then restores the form), so the window never edits the plan and never disturbs what is on the Calculate page. Clicking an input, select, button or link inside a row keeps doing its own job and does **not** open the window. The window has **Print Sketch** and **เปิดใน WH Calculate** (only for users who may open plans there). 3D view only – the 2D layer sheet stays in WH Calculate / Print Sketch. No database change; `supabase.js` is unchanged. Test: `tests/plandetail.test.js`.
+
 ## v3.11 – install as an app (mobile + laptop), status notifications
 
 **1. Install as an app (PWA).** The site is now installable and opens in its own window / full screen with the CLC icon.
