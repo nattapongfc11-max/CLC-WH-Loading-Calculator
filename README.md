@@ -9,12 +9,15 @@ CLC – Container Loading Calculator for Logistics and Warehouse (Pioneer Manufa
 | Page | What it does |
 |---|---|
 | Dashboard | Plan overview by month / week / day, metric selector (Pallet, Gross kg, CBM, Qty), Daily Delivery Plan table |
-| WH Calculate | Shipment info, model input, pallet allocation, Mix Pallet layout with Top View, container summary, shipment slip |
-| Part & Packing Master | Add / edit / delete part and packing data |
-| Destination-Port | Destination–port pairs and dropdown options |
-| Loading History | Search, date filter, open/edit, delete saved plans |
+| Shipment Order Record *(v3.20, was "WH Calculate")* | Shipment info, model input, pallet allocation, Mix Pallet layout with Top View, container summary, shipment slip |
 | WH FG · Dimension *(v3.10)* | WH FG confirms the Dimension (Simulate Container) of each open plan: OK · Approve, or NG · Re-calculate → Approve, with the Preparation and Confirm Dimension symbols |
 | Logistics · Schedule *(v3.10)* | Logistics types what the Forwarder confirmed by e-mail (ETD PTM Date / Time, Carrier Name, Booking No., Invoice No., Ref No.) in the plan's row and presses Confirm = **Logistics Confirm Schedule** |
+| Delivery Booking | Firm Booking, Sub vendor truck / container reply = Delivered Complete, Slide / Cancel (see *Delivery board, booking, simulation*) |
+| Loading History | Search, date filter, open/edit, delete saved plans |
+| Management Overview | Plan Overview by month / week / day for management: Delivery Performance (On plan), Air / Sea, Slide / Cancel |
+| Part & Packing Master | Add / edit / delete part and packing data |
+| Destination-Port | Destination–port pairs and dropdown options |
+| Users | Create / manage users and per-user permissions (admin) |
 
 ## Confirmed rules
 Pallet 110 × 110 cm · pallet (skid) 13 cm high, 7 kg · target height 125 cm (120–130 cm acceptable) · cartons placed 0° / 90° (a layer may overhang the pallet by 6 cm in total = 3 cm each side) · layer 1 filled before layer 2 · full layers hold cartons of one height, leftover layers may mix cartons up to 8 cm apart in height (the layer is as high as its tallest carton) · pallet tare 7 kg per **physical** pallet (a Mix group = 1 pallet).
@@ -190,6 +193,14 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 - Test `tests/dates.test.js` scans every page, dashboard grouping, Booking dialog and print document in Standard / English / 日本語 and fails if any `yyyy-mm-dd` is still visible.
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
+
+## v3.20 – menu order · "WH Calculate" is now "Shipment Order Record" · Net / Gross weight per Pallet
+
+- **Menu order:** ▦ Dashboard · ▤ Shipment Order Record · ◫ WH FG · Dimension · ☑ Logistics · Schedule · ⛟ Delivery Booking · ◷ Loading History · ◈ Management Overview · ▣ Part & Packing Master · ⌖ Destination-Port · 👥 Users (admin). Only the order of the buttons changed – page ids, permissions and links are the same.
+- **Renamed ▤ WH Calculate → ▤ Shipment Order Record** (menu, page heading, the Plan Detail button *เปิดใน Shipment Order Record*, Loading History subtitle, EN / 日本語). The *WH Calculate Qty* column of Shipment Model Input is a different thing and keeps its name. Older README sections below still say "WH Calculate" for this page.
+- **Pallet Allocation weights (Shipment Order Record, Pallet loading):** **Net Weight kg/Pallet** (น้ำหนักชิ้นงาน = product weight) and **Gross Weight kg/Pallet** (น้ำหนักชิ้นงาน+Pallet). The third weight column **Gross incl. Tare is removed**: the Gross column now shows what that column showed – the Part Master Gross Weight/Pallet pro-rated to the row's qty **plus the 7 kg Pallet** (one Pallet per physical pallet; a Mix Pallet carries it on its first row only). Nothing in the calculation changed, so Container Summary (Net / Gross / Tare Applied), the Slip, Plan Detail, payload and stacking checks give the same numbers; the column now adds up to Total Gross Weight.
+
+No database change in v3.20. Tests: `tests/nav320.test.js` (new). Service-worker cache `clc-shell-3.20.0` – hard-refresh (Ctrl+Shift+R) once after the deploy.
 
 ## v3.19 – Plan Detail shows the Slip's Pallet Allocation Detail · Shipment Detail Slip on ONE A4 page
 
