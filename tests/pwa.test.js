@@ -6,6 +6,14 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 const tick=(ms=30)=>new Promise(r=>setTimeout(r,ms));
 const shellOf=()=>{const c=vm.createContext({self:{addEventListener(){},location:new URL('https://clc.test/sw.js')},URL});vm.runInContext(swSrc,c);return vm.runInContext('SHELL.slice()',c)};
 const png=f=>{const b=fs.readFileSync(path.join(root,f));return b.slice(0,8).toString('hex')==='89504e470d0a1a0a'?{w:b.readUInt32BE(16),h:b.readUInt32BE(20)}:null};
+// minimal PNG reader (8-bit RGBA, not interlaced) to look at the pixels of the icons
+const px=f=>{const b=fs.readFileSync(path.join(root,f));let o=8,w=0,h=0,idat=[];while(o<b.length){const n=b.readUInt32BE(o),t=b.toString('latin1',o+4,o+8);if(t==='IHDR'){w=b.readUInt32BE(o+8);h=b.readUInt32BE(o+12)}if(t==='IDAT')idat.push(b.slice(o+8,o+8+n));o+=12+n}
+  const raw=require('zlib').inflateSync(Buffer.concat(idat)),bpp=4,st=w*bpp,out=Buffer.alloc(h*st);
+  for(let y=0;y<h;y++){const ft=raw[y*(st+1)];for(let x=0;x<st;x++){const r=raw[y*(st+1)+1+x],a=x>=bpp?out[y*st+x-bpp]:0,u=y?out[(y-1)*st+x]:0,c=(x>=bpp&&y)?out[(y-1)*st+x-bpp]:0;
+    out[y*st+x]=(ft===0?r:ft===1?r+a:ft===2?r+u:ft===3?r+((a+u)>>1):(()=>{const p=a+u-c,pa=Math.abs(p-a),pb=Math.abs(p-u),pc=Math.abs(p-c);return r+(pa<=pb&&pa<=pc?a:pb<=pc?u:c)})())&255}}
+  return {w,h,at:(x,y)=>{const i=(y*w+x)*4;return [out[i],out[i+1],out[i+2],out[i+3]]}}};
+// share of near-white pixels in a rectangle given as fractions of the icon
+const whiteShare=(im,x0,x1,y0,y1)=>{let n=0,t=0;for(let y=Math.floor(y0*im.h);y<Math.floor(y1*im.h);y++)for(let x=Math.floor(x0*im.w);x<Math.floor(x1*im.w);x++){const p=im.at(x,y);t++;if(p[3]>200&&p[0]>225&&p[1]>225&&p[2]>225)n++}return n/t};
 
 // ------------------------------------------------------------------ 1. manifest + icons
 const man=JSON.parse(rd('manifest.webmanifest'));
@@ -17,6 +25,15 @@ const man=JSON.parse(rd('manifest.webmanifest'));
   for(const [f,sz,pur] of need){const i=man.icons.find(x=>x.src===f),p=png(f);
     ok(!!i&&i.purpose===pur&&i.sizes===sz+'x'+sz&&i.type==='image/png'&&p&&p.w===sz&&p.h===sz,'icon '+f+' is declared as '+pur+' and really is a '+sz+'×'+sz+' PNG')}
   ok(png('icons/apple-touch-icon.png')&&png('icons/apple-touch-icon.png').w===180,'apple-touch-icon.png is 180×180');
+  // v3.17: the Pioneer wordmark (white) stands above the container panel on every icon; the old icon was plain red there
+  for(const [f,band,min] of [['icons/icon-512.png',[.14,.86,.125,.205]],['icons/icon-192.png',[.14,.86,.125,.205]],['icons/icon-maskable-512.png',[.25,.75,.222,.245],.05],['icons/apple-touch-icon.png',[.2,.8,.165,.235]]]){
+    const im=px(f),sh=whiteShare(im,...band);ok(sh>(min||.12)&&sh<.7,f.replace('icons/','')+': the white Pioneer wordmark is drawn above the container panel ('+Math.round(sh*100)+' % white in that band)')}
+  {const a=px('icons/icon-512.png'),m=px('icons/icon-maskable-512.png'),t=px('icons/apple-touch-icon.png');
+   ok(a.at(1,1)[3]===0&&a.at(256,256)[3]===255,'icon-512: rounded corners are transparent, the middle is opaque');
+   ok(m.at(1,1).join()==='169,5,51,255'&&m.at(510,510).join()==='169,5,51,255'&&t.at(1,1)[3]===255,'maskable and apple-touch icons are full-bleed (no transparent corner)');
+   ok(whiteShare(m,0,1,0,.1)===0&&whiteShare(m,0,.1,0,1)===0,'maskable icon: the artwork stays inside the safe zone (the outer 10 % is plain red)');
+   const bright=(im,x,y)=>im.at(x,y).slice(0,3).join();
+   ok(whiteShare(a,.25,.75,.77,.86)>.1,'icon-512: the letters CLC are still under the container panel')}
   const pages=[...html.matchAll(/class="navbtn[^"]*" data-page="(\w+)"/g)].map(m=>m[1]);
   ok(man.shortcuts.length>=1&&man.shortcuts.every(s=>{const p=/[?&]page=(\w+)/.exec(s.url);return p&&pages.includes(p[1])&&s.url.startsWith('./')}),'every app shortcut opens a page that exists');
   ok(man.shortcuts.every(s=>(s.icons||[]).every(i=>fs.existsSync(path.join(root,i.src)))),'shortcut icons exist');
