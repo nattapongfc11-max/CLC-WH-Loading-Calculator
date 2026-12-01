@@ -16,7 +16,7 @@ function thaiLeft(root){const out=[];const wk=root.ownerDocument.createTreeWalke
   const $=id=>d.getElementById(id),day=w.localDay(),fmt=w.eval('fmt');
   d.getElementById('authScreen').classList.add('auth-hidden');
   const setup=(qa,qb,parts)=>{w.parts=parts||[Object.assign({},PA),Object.assign({},PB)];w.models=[{model:'CTN-A',planQty:qa,actualQty:null,packingModel:'CTN-A'},{model:'CTN-B',planQty:qb,actualQty:null,packingModel:'CTN-B'}];w.generateAllocations();$('loadingType').value='pallet';$('cartonLayers').value='';w.renderCalc()};
-  const mode=(m,layers)=>{$('loadingType').value=m;$('cartonLayers').value=layers||'';w.renderCalc()};
+  const mode=(m,layers)=>{$('loadingType').value=m;$('cartonLayers').value=layers||'';w.STD.rule='basic';w.renderCalc()};   // these tests are the v3.13 maths = rule Basic (v3.15: a new plan defaults to Auto, see cartonauto.test.js)
   const near=(a,b)=>Math.abs(a-b)<1e-6;
   setup(1000,500);
 

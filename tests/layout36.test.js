@@ -31,20 +31,20 @@ setTimeout(()=>{
    const seeds=w.mixPinwheelSeeds([T('q','Q',50.5,29.6,25,60)],{q:60});
    ok(seeds.length>=1&&seeds.every(s=>s.length%4===0&&noOverlap(s.map(p=>({x:p.x,y:p.y,w:p.w,d:p.d})))),'donut seeds: groups of 4 identical blocks (a multiple of 4 cartons), no overlap ('+seeds.map(s=>s.length).join(', ')+' cartons)');
    ok(w.mixPinwheelSeeds([T('q','Q',50.5,29.6,25,3)],{q:3}).length===0,'fewer than 4 cartons -> no donut seed');
-   // a partial layer: cartons go to the corners of the pallet face, the middle stays empty, nothing overhangs
+   // v3.15 a partial layer is one compact block in the middle of the pallet (not spread to the corners)
    const p4=L(30,40,4);
-   ok(p4.placed===4&&p4.donut&&p4.overhang<1e-9&&p4.spanX>=104&&!covers(p4.placements,55,55),'a partial layer of 4 cartons (40 x 30): one in each corner of the pallet, empty middle, no overhang ('+p4.spanX.toFixed(0)+' x '+p4.spanY.toFixed(0)+' cm)');
+   ok(p4.placed===4&&p4.overhang<1e-9&&p4.spanArea<=80*60+1&&Math.abs((p4.spanX)-80)<1e-6||Math.abs(p4.spanX-60)<1e-6&&covers(p4.placements,55,55),'a partial layer of 4 cartons (40 x 30): one compact block (2 x 2) in the middle of the pallet, no overhang ('+p4.spanX.toFixed(0)+' x '+p4.spanY.toFixed(0)+' cm)');
    // the ranking prefers the layout whose gaps sit in the middle: same carton count, less empty space along the pallet edge
    const e1=L(42.6,65.9,12),e2=L(40.5,30.3,40),e3=L(52.4,31.4,6);
    ok(e1.placed===4&&e1.edgeHole===0&&e1.donut,'65.9 x 42.6 cartons: 4 per layer around an empty centre, no gap at the edge (edge gap '+e1.edgeHole+' cm2)');
-   ok(e2.placed===8&&e2.edgeHole<=1300,'40.5 x 30.3 cartons: 8 per layer with the gaps pulled to the middle (edge gap '+e2.edgeHole+' cm2, a plain packing leaves 1,856)');
-   ok(e3.placed===6&&e3.edgeHole<=300,'52.4 x 31.4 cartons: 6 per layer, edge gap '+e3.edgeHole+' cm2 (a plain packing leaves 528)');
-   // the edge gap of the chosen layout is never worse than a plain bottom-left packing with the same carton count (several partial layers)
+   ok(e2.placed===8&&e2.edgeHole<=1856&&e2.pattern==='pinwheel','40.5 x 30.3 cartons: 8 per layer as a Pinwheel (4 blocks of 2), edge gap '+e2.edgeHole+' cm2 (a plain packing leaves 1,856)');
+   ok(e3.placed===6&&e3.pattern==='column'&&Math.abs(e3.spanX-104.8)<1e-6&&e3.overhang<1e-9,'52.4 x 31.4 cartons, 6 left: a compact 2 x 3 block, centred, no overhang ('+e3.spanX.toFixed(1)+' x '+e3.spanY.toFixed(1)+' cm)');
+   // a partial layer is never larger than a plain bottom-left packing with the same carton count (several partial layers)
    let better=0,tot=0;
    [[40,30,3],[40,30,5],[35.8,52,3],[35.8,52,5],[28.1,46.3,4],[28.1,46.3,6],[60.5,48,2],[57,37,3],[29.6,50.5,5],[45.2,56.7,3]].forEach(([a,b,n])=>{
      const t=[T('q','Q',b,a,25,n)],best=w.mixPackOneLayer(t,{q:n}),plain=w.mixRunLayer(t,{q:n},0);
-     tot++;if(best.placed===plain.placed&&best.edgeHole<=plain.edgeHole+30)better++});
-   ok(better===tot,'10 partial layers: the gaps at the edges / corners are never larger than with plain bottom-left packing ('+better+' of '+tot+')');
+     tot++;if(best.placed===plain.placed&&best.spanArea<=plain.spanArea+1&&best.cogOff<10)better++});
+   ok(better===tot,'10 partial layers: as many cartons, a footprint no larger than plain bottom-left packing, load centre within 10 cm of the pallet centre ('+better+' of '+tot+')');
   }
 
   // ================= 3. Mix: full layers, height gap +-8 cm =================
@@ -95,7 +95,7 @@ setTimeout(()=>{
    w.models=[['A',30],['B',30]].map(([m,q])=>({model:m,planQty:q,actualQty:null,packingModel:m}));w.generateAllocations();
    w.allocations.forEach(a=>{a.mixGroup='Mix Pallet 1';a.skidNo='Mix Pallet 1'});w.recalcDerived();w.renderCalc();
    const txt=$('mixCalcPanel').innerHTML;
-   ok(/สูงต่าง 5 cm/.test(txt)&&/โดนัท/.test(txt),'the Mix Pallet card shows the "สูงต่าง 5 cm" and "โดนัท" chips');
+   ok(/สูงต่าง 5 cm/.test(txt)&&/Zones|Pinwheel|Column|Split/.test(txt),'the Mix Pallet card shows the "สูงต่าง 5 cm" chip and the name of the pattern');
    ok(/ข้างละไม่เกิน 3 cm/.test(txt)||/ข้างละไม่เกิน 3 cm/.test(d.body.innerHTML),'the overhang chip text says at most 3 cm a side');
   }
 

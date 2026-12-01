@@ -19,9 +19,11 @@ function thaiLeft(root){const out=[];const wk=root.ownerDocument.createTreeWalke
   const chk=(c,id)=>c.std.checks.find(k=>k.id===id);
   setup(1000,500);
 
-  // ---- 1. Basic stays the default and is exactly v3.13
+  // ---- 1. Basic is still there and is exactly v3.13 (since v3.15 a NEW plan starts with Auto, see cartonauto.test.js)
   mode('carton');
-  ok($('stdRule').value==='basic'&&$('stdPanel').style.display==='none'&&$('stdResult').style.display==='none'&&$('stdRuleField').style.display!=='none','Carton mode: the rule is Basic by default, the Standard panel and result are hidden');
+  ok($('stdRule').value==='auto'&&$('stdPanel').style.display==='none'&&$('stdRuleField').style.display!=='none','Carton mode: a new plan starts with Auto, the Standard panel is hidden');
+  w.stdSet('rule','basic');
+  ok($('stdRule').value==='basic'&&$('stdPanel').style.display==='none'&&$('stdResult').style.display==='none','Basic: the Standard panel and result are hidden');
   let c=w.cartonCalc();
   ok(c.rule===undefined&&c.rows[0].pl.layers===8&&c.ctn===200&&Math.round(c.len)===430,'Basic = v3.13: 8 layers (269 cm ÷ 30), 200 CTN, 430 cm used');
   mode('pallet');ok($('stdRuleField').style.display==='none'&&$('stdPanel').style.display==='none','Pallet mode: the rule selector is not shown');
@@ -102,9 +104,9 @@ function thaiLeft(root){const out=[];const wk=root.ownerDocument.createTreeWalke
   ok(ps.summary.std.metrics.cargo===2300&&typeof ps.summary.std.metrics.ex==='number','…with the metrics an auditor needs (cargo, gross, CG, floor load)');
   const pb=(()=>{w.stdSet('rule','basic');const p=mk('PTM-261201-S-021');w.stdSet('rule','standard');return p})();
   ok(pb.loadStd&&pb.loadStd.rule==='basic'&&!pb.summary.std&&pb.summary.ctn===200,'a Basic plan has no Standard result (its inputs are kept, the rule says basic)');
-  const old=JSON.parse(JSON.stringify(ps));delete old.loadStd;delete old.summary.std;old.planId='PTM-261201-S-022';
+  const old=JSON.parse(JSON.stringify(ps));delete old.loadStd;delete old.cartonRule;delete old.summary.std;old.planId='PTM-261201-S-022';
   w.CLC_STATE.plans=[ps,pb,old];
-  w.newPlan();ok(w.STD.rule==='basic'&&Object.keys(w.STD.skus).length===0&&$('stdRule').value==='basic','New plan: the rule goes back to Basic and the inputs are empty');
+  w.newPlan();ok(w.STD.rule==='auto'&&Object.keys(w.STD.skus).length===0&&$('stdRule').value==='auto','New plan: the rule goes back to Auto and the inputs are empty');
   w.loadPlan('PTM-261201-S-020');
   ok($('loadingType').value==='carton'&&$('stdRule').value==='standard'&&w.STD.skus['CTN-A'].bct==='3000'&&w.STD.reserve==='300'&&w.STD.reason==='test reason','Open the saved plan: rule, BCT, reserve and reason are restored');
   ok(fld('CTN-A',2).value==='3000'&&fld('CTN-A',3).value==='4','…and the panel inputs show them');
