@@ -191,7 +191,26 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.16 – Carton: Auto only (Basic v3.13 and the Loading Standard removed) · payload blocks Save
+
+**Carton is now calculated by Auto and nothing else.** The *Carton calculation rule* selector and the whole **Loading Standard (CLC-STD-1.0)** panel (inputs, ten validations V1–V10, result card) and **Basic (v3.13)** were removed from WH Calculate → Carton. What stays:
+
+- the Carton Allocation table, the **Carton Auto layout** result (length used / free, floor filled %, holes %, loading order from the head, 3D blocks) – unchanged from v3.15;
+- the *Max carton layers* field and the collapsed **Optional limits per Model** (carton may be turned, max layers, BCT, safety factor) – they only lower the layers Auto uses; empty = not used;
+- the door check and the container payload, now read from a small built-in table per container type (`CARTON_CONT`: 20 GP 28,180 kg · 40 GP 28,750 kg · 40 HC 28,600 kg payload; 45 HC / Other have no record → no door / payload check).
+
+**Save is blocked in two cases** (the *Save Loading Plan* button is disabled and the message says why):
+
+1. the cartons do not fit the **container length** (as before – the message says how many CTN have no room);
+2. the **gross weight is above the container payload** (new in v3.16; in v3.15 it was only a red note). The status line and the Auto result card show *Gross weight above the container payload · Save is blocked* with both figures.
+
+**Plans already saved.** Nothing in the database changes. A plan saved with Basic, with the Loading Standard (v3.14) or before v3.15 **opens with Auto** and is recalculated – its layout and length can differ from what it showed before. Its stored `summary` (CTN, weight, CBM, length used) stays as it was until the plan is saved again. From a Loading-Standard plan only the per-Model limits (carton may be turned, max layers, BCT, SF) are kept (read from `p.loadStd.skus`); every other Standard input (clearances, reserves, equipment, securing, position, container plate …) and `p.summary.std` are ignored. New and re-saved Carton plans store the limits in `p.cartonLimits` (only when something was typed) and the result in `p.summary.auto`; `p.cartonRule`, `p.loadStd` and `p.summary.std` are no longer written.
+
+Tests: `tests/cartonauto.test.js` (engine + Auto-only WH Calculate, payload blocks Save, old plans, languages) and the Carton part of `tests/loadingtype.test.js`; `tests/loadstd.test.js` and `tests/loadstd-ui.test.js` were removed with the Standard.
+
 ## v3.13 – Calculated Loading Type: Pallet / Carton
+
+> **v3.16:** the *Carton* rules below (rows laid one Model after another = "Basic") were replaced by Carton Auto. The Pallet / Carton selector, the carton data, the weights / CBM rules and the Save block over the container length are still valid.
 
 Section 3 of **WH Calculate** has a new selector **Calculated Loading Type**:
 
@@ -216,6 +235,8 @@ What changes with the type: the Allocation block (Carton Allocation table), Cont
 
 ## v3.15 – Carton Auto · standard Pallet patterns
 
+> **v3.16:** Auto is now the only Carton rule (the *Basic* and *Loading Standard* options mentioned in part 1 were removed) and a gross weight above the payload blocks Save. Part 2 (Pallet patterns) is unchanged.
+
 **1 · Carton: "Auto" (the new default, nothing to enter).** *Carton calculation rule* now offers **Auto · Basic · Loading Standard**; a **new** Carton plan starts with Auto. Auto uses only the Part Master data (carton D × W × H, Qty/CTN, gross kg) and simulates the loading:
 
 - the **biggest carton (volume) goes first, innermost against the head of the container**, then the next biggest – whatever the order of the Models in the shipment;
@@ -232,7 +253,9 @@ Limits: Auto places cartons upright only (no lying cartons) and never stacks one
 
 Tests: `tests/cartonauto.test.js` (hand-calculated engine cases, 200 random plans, WH Calculate, save / reopen, old plans, languages) and `tests/palletpattern.test.js`.
 
-## v3.14 – Carton Container Loading Standard (rule set CLC-STD-1.0)
+## v3.14 – Carton Container Loading Standard (rule set CLC-STD-1.0) — *removed in v3.16 (history only)*
+
+> **Removed in v3.16.** The Loading Standard, the *Carton calculation rule* selector and the files `tests/loadstd*.test.js` no longer exist; Carton is calculated by Auto only. The text below is kept as a record of what v3.14 did.
 
 Implements the engineering document *CLC World-Class Carton Container Loading Standard* in **WH Calculate → Carton**. A new selector **Carton calculation rule** chooses:
 
