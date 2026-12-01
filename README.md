@@ -191,6 +191,22 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.18 – Shipment Detail Slip: Remark column, larger Pallet Allocation, no Stack Pallet · delivery date from Logistics Firm
+
+**Pallet Allocation Detail (Slip)**
+- **Remark column** per pallet row: a coloured badge **Pallet เศษ** (remainder pallet) or **Mix Pallet N** (every row of the same Mix Pallet carries the same number), plus any Remark typed on the Model. The badges come from the same `palletInfoOf()` that draws the "Pallet เศษ / Mix Pallet N" chips in WH Calculate, so the Slip and the screen cannot disagree. EN / 日本語 print the badge in English (`Remainder pallet`, `Mix Pallet N`); typed remarks are printed as typed.
+- **Larger type** for readers over 40: the section title is 17 px and the table is 12.5 px (was ~10 px), with taller rows; Model No. never wraps. Plans with more than 14 / 20 rows step the size down (`sm1` / `sm2`) so the table still fits A4 and the header repeats on page 2.
+- **Shipment Information is compact** (smaller tiles and the KPI strip) to give the room to the allocation table.
+- **Stack Pallet section is no longer printed** on the Slip. The **Stack** column of the allocation table (`Y · Stack ×2`, ▼ / ▲ tags) is kept, so the stacking is still visible row by row.
+
+**Delivery date ("วันที่ส่ง")**
+- The date shown as delivery / ETD PTM is the **Logistics Confirm Schedule (Firm)** = the first Forwarder round's ETD PTM Date + time. The *Log Request Container Date* (`#reqDate`) is **no longer used as a delivery date** – it stays on the Slip only as "Request date".
+- If Logistics has not confirmed, the plan shows the status **Wait Log Confirm Schedule** (Slip ETD cell, Print Sketch, Booking list, Plan Detail, history) and Delivery Time prints `-`.
+- **Delivery Board:** plans without a confirmed date are not placed on any day; they appear in a new **Wait Log Confirm Schedule** group (new legend status, counter and upcoming chip). Saving a plan with no confirmed date shows a toast explaining it.
+- Kept on purpose: plans saved before v3.10 that only have the old `etd` field keep using it as a fallback; Delivered / Cancelled plans without a date are not listed as waiting; the **Plan ID** date code (`planIdDay`) and the "Requested ETD PTM" text in the Forwarder Booking Request e-mail are unchanged.
+
+No database change in v3.18. Tests: `tests/slip318.test.js` (new), `tests/delivery.test.js`, `tests/planid.test.js`, `tests/layout35.test.js` updated for the new rules. Service-worker cache `clc-shell-3.18.0` – hard-refresh (Ctrl+Shift+R) once after the deploy.
+
 ## v3.17 – app icon with the Pioneer logo
 
 The CLC app icon (desktop / home-screen shortcut, install dialog, notifications, browser tab PNG) now carries the **Pioneer wordmark** in white above the container panel; the container panel and the letters **CLC** are unchanged in colour (brand red `#A90533`, yellow strip).

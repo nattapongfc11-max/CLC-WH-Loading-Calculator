@@ -8,7 +8,8 @@ w.alert=()=>{};w.confirm=()=>true;
 const part=(model,o)=>Object.assign({model,description:model,qtyCarton:10,cartonD:40,cartonW:30,cartonH:25,qtyPallet:200,palletD:110,palletW:110,palletH:125,netPC:1.2,grossCarton:13,grossPallet:260},o||{});
 setTimeout(async()=>{
   const now=new Date('2026-11-25T10:00:00+07:00');
-  const P=(id,time,extra)=>Object.assign({planId:id,requestDate:'2026-11-25',deliveryTime:time,destination:'X',port:'Y',shipBy:'Sea',summary:{pallets:2,gross:500,cbm:3}},extra||{});
+  // v3.18: the delivery date is the ETD PTM (Logistics Firm / the plan's own etd) - NEVER the Log Request Container Date; these plans carry their own etd = the day of the trip
+  const P=(id,time,extra)=>{const p=Object.assign({planId:id,requestDate:'2026-11-25',deliveryTime:time,destination:'X',port:'Y',shipBy:'Sea',summary:{pallets:2,gross:500,cbm:3}},extra||{});if(p.etd===undefined)p.etd=p.requestDate;return p};
   const full=(date,time)=>({containerNo:'ABCD1234567',sealNo:'S1',loadingBy:'A',loadDate:date,loadTime:time,invoiceNo:'I1',driver:'D',subTruck:'T'});
   ok(w.delivInfo(P('A','09:00'),now).key==='overdue','Firm past plan time, not delivered -> Delay (overdue)');
   ok(w.delivInfo(P('B','15:00'),now).label==='Firm · รอส่ง','order = Firm, waiting (no status field needed)');
@@ -64,7 +65,7 @@ setTimeout(async()=>{
    ok(w.eval('BOARD.day')===far&&d.querySelector('#deliveryBoard tr.newrow')&&/NEW1/.test(d.querySelector('#deliveryBoard tr.newrow').textContent),'after saving, the board jumps to the plan day and marks the row as new');
    ok(d.getElementById('clcToast').classList.contains('show')&&d.getElementById('clcToast').textContent.includes(far)&&d.getElementById('clcToastBtn'),'toast says where the plan is, with a button to the board');
    w.setBoardDay(day);ok(!d.querySelector('#deliveryBoard tr.newrow'),'highlight is cleared when the user changes day');
-   const nodate=mk('NODATE','10:00',{requestDate:''});w.clcAfterPlanSaved(nodate);ok(/ไม่มี Log Request Container Date/.test(d.getElementById("clcToast").textContent),'plan without request date: user is told why it is not on the board');
+   const nodate=mk('NODATE','10:00',{etd:''});w.clcAfterPlanSaved(nodate);ok(/Wait Log Confirm Schedule/.test(d.getElementById("clcToast").textContent)&&/ไม่ใช้ Log Request Container Date/.test(d.getElementById("clcToast").textContent),'plan without ETD PTM: user is told the status is Wait Log Confirm Schedule and that the request date is not used');
    w.plans=w.plans.filter(x=>x.planId!=='NEW1');w.renderDeliveryBoard();}
   // booking flow
   let saved=null;w.savePlanRecord=async p=>{saved=JSON.parse(JSON.stringify(p));return true};
@@ -327,7 +328,7 @@ setTimeout(async()=>{
    w.setBoardDay(w.shiftDay(day,-1));ok(/Delay/.test((rowOf('S-DELAY')||{textContent:''}).querySelector?rowOf('S-DELAY').querySelector('.bst b').textContent:''),'a trip past its plan time that is not delivered -> Delay');
    w.setBoardDay(far);
    const cols=BS=>BS;const colors=new Set(Object.keys(want).map(id=>lab(id).split('/')[1]));ok(colors.size===6,'every status has its own circle colour ('+[...colors].join(' ')+')');
-   const leg=d.getElementById('statusLegend');ok(leg&&leg.querySelectorAll('.sdot').length===7&&['สำเร็จ','จัดเตรียมชิ้นงานแล้ว','ชิ้นงานไม่พอจัดส่ง','ยังไม่จัดเตรียม','Delay','Cancel','Slide'].every(s=>leg.textContent.includes(s)),'Status Symbol legend lists all 7 statuses with a circle each');
+   const leg=d.getElementById('statusLegend');ok(leg&&leg.querySelectorAll('.sdot').length===8&&['สำเร็จ','จัดเตรียมชิ้นงานแล้ว','ชิ้นงานไม่พอจัดส่ง','ยังไม่จัดเตรียม','Wait Log Confirm Schedule','Delay','Cancel','Slide'].every(s=>leg.textContent.includes(s)),'Status Symbol legend lists all 8 statuses with a circle each');
    const r=rowOf('S-READY');ok(r.children.length===8&&/40HC/.test(r.textContent)&&/Firm/.test(r.textContent)&&/X · Y/.test(r.textContent)&&r.children[5].textContent==='40HC'&&r.children[6].textContent==='7','a row shows Order Type, Destination · Port, container size and Pallet');
    const tn=[...d.querySelectorAll('#deliveryBoard tr.brow:not(.jrow)')].map(x=>x.querySelector('.tno').textContent);ok(tn.join()==='1,2,3,4,5,6','คันที่ runs 1..n by time within the day ('+tn.join()+')');
    ok(rowOf('S-SLIDE').children[1].textContent.includes('15:00')&&rowOf('S-SLIDE').children[1].textContent.includes('เดิม 13:00'),'Slide: the NEW time is shown, the original time as a small note');
