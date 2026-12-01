@@ -214,6 +214,24 @@ A Model without carton data in Part Master is flagged and left out of the length
 
 What changes with the type: the Allocation block (Carton Allocation table), Container Summary (Physical Pallet 0, Tare 0 kg), Simulate Layout (3D block per Model, red blocks outside the container for what does not fit), saved plan (`loadingType`, `cartonMaxLayers`; `summary.pallets = 0`, `tare = 0`, `ctn`, `lenUsed`, `lenCap`), **Plan Detail** (Carton Allocation), **Shipment Slip** (Carton Allocation Detail), **Delivery Note** (Carton column), Booking Request text and the plan lists (Pallet column reads "Carton"). **Print Sketch** is Pallet only. No database change (the type travels inside the plan payload / summary JSON); `supabase.js` is unchanged. Test: `tests/loadingtype.test.js`.
 
+## v3.15 – Carton Auto · standard Pallet patterns
+
+**1 · Carton: "Auto" (the new default, nothing to enter).** *Carton calculation rule* now offers **Auto · Basic · Loading Standard**; a **new** Carton plan starts with Auto. Auto uses only the Part Master data (carton D × W × H, Qty/CTN, gross kg) and simulates the loading:
+
+- the **biggest carton (volume) goes first, innermost against the head of the container**, then the next biggest – whatever the order of the Models in the shipment;
+- every Model stands **upright, all its cartons facing the same way**, in as many layers as the container height and the door allow (the *Max carton layers* field, a declared layer cap or BCT ÷ SF only lower this – they sit in a collapsed **Optional limits per Model** block);
+- cartons are placed as **stacks**; each stack goes to the free corner nearest the head, so the strip beside a wall, the end of a half-built wall and every pocket is **filled before the load grows towards the doors**. The direction of each Model and the way of starting it (into the pockets / behind the last block) are tried; the **shortest load with the fewest holes** is kept. Same data = same layout (no clock, no random);
+- result: length used / free, **floor filled %, holes inside the load %**, volume, gross weight against the container payload (type default), centre of the load, the loading order with the zone of every Model measured from the head, and a 3D picture of straight blocks (labels show Model, CTN and zone). Cartons that do not fit are shown outside the container; **over the container length blocks Save** (as before). A gross weight above the payload is a red note, Save stays possible.
+- Auto is never longer than loading the Models one after the other (Basic, v3.13): about 15 % shorter on 200 random shipments.
+
+Engine: `/*CARTONAUTO-BEGIN*/ … /*CARTONAUTO-END*/` in `index.html` (pure, mm). **Basic** (v3.13) and **Loading Standard** (v3.14) are unchanged and still selectable. The rule is stored in the plan (`p.cartonRule`); plans saved **before v3.15 open with Basic**, so their numbers do not change. The result is in `p.summary.auto`. No database change.
+
+**2 · Pallet: standard patterns.** A Pallet layer is now built from straight blocks of identical cartons in a standard pattern – **Column** (one block), **Split** (2–3 blocks, one turned 90°), **Pinwheel** (4 blocks around the centre) or **Zones** (one block per Model when Models are mixed) – never staggered or free-form. Every second full layer is **turned 90° (Pinwheel: mirrored)** so the cartons cross the joints of the layer below; an incomplete layer is one compact block in the middle; the Mix Pallet card shows the pattern and interlock chips. Counts per layer, the 116 cm envelope, heights and the even-layer rule are as in v3.6–v3.12. Tests that encoded the old donut / free-gap behaviour were updated on purpose.
+
+Limits: Auto places cartons upright only (no lying cartons) and never stacks one Model on top of another; the open height above a short stack is not used. Use the Loading Standard rule for clearances, weight reserve, centre-of-gravity and securing checks.
+
+Tests: `tests/cartonauto.test.js` (hand-calculated engine cases, 200 random plans, WH Calculate, save / reopen, old plans, languages) and `tests/palletpattern.test.js`.
+
 ## v3.14 – Carton Container Loading Standard (rule set CLC-STD-1.0)
 
 Implements the engineering document *CLC World-Class Carton Container Loading Standard* in **WH Calculate → Carton**. A new selector **Carton calculation rule** chooses:

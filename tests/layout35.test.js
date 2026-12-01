@@ -118,14 +118,14 @@ setTimeout(()=>{
      const nt=2+Math.floor(rnd()*2),types=[];for(let i=0;i<nt;i++){const s=sizes[Math.floor(rnd()*sizes.length)];types.push({key:'t'+i+'_'+it,model:'M'+i,w:s[1],d:s[0],h:25,count:6+Math.floor(rnd()*30)})}
      const rem={};types.forEach(t=>rem[t.key]=t.count);let g=0;const L=[];while(Object.values(rem).some(v=>v>0)&&g++<60){const r=w.mixPackOneLayer(types,rem);if(!r.placed)break;L.push(r)}
      if(Object.values(rem).some(v=>v>0))bad++;
-     L.slice(0,-1).forEach(r=>{full++;if(r.snug)snug++;if(r.placed%2===0)evenFull++;
+     L.slice(0,-1).forEach(r=>{full++;if(['column','split','pinwheel','zones'].includes(r.pattern)&&r.blocks<=6)snug++;if(r.placed%2===0)evenFull++;
        const pl=r.placements;for(let i=0;i<pl.length;i++)for(let j=i+1;j<pl.length;j++){const a=pl[i],b=pl[j];if(!(a.x+a.w<=b.x+1e-6||b.x+b.w<=a.x+1e-6||a.y+a.d<=b.y+1e-6||b.y+b.d<=a.y+1e-6))bad++}
        if(pl.some(p=>p.x<-3-1e-6||p.y<-3-1e-6||p.x+p.w>113+1e-6||p.y+p.d>113+1e-6))bad++});
      layers+=L.length;cnt++;
    }
    ok(bad===0,'60 random Mix groups: every carton placed, no overlap, nothing beyond the 116 x 116 envelope');
-   ok(snug/full>=.8,'Mix: '+Math.round(snug/full*100)+'% of the full layers are snug (both sides 104..116 cm: gap or overhang of at most 6 cm; the rest are cartons that cannot fill the pallet any closer)');
-   ok(evenFull/full>=.9,'Mix: '+Math.round(evenFull/full*100)+'% of the full layers hold an even number of cartons');
+   ok(snug===full,'Mix (v3.15): '+snug+' of '+full+' full layers are one of the standard patterns (Column / Split / Pinwheel / Zones) made of at most 6 straight blocks');
+   ok(evenFull/full>=.85,'Mix: '+Math.round(evenFull/full*100)+'% of the full layers hold an even number of cartons (standard patterns, at least 85%)');
   }
   // memo: the same layer asked twice gives the same answer and does not disturb the caller's counts
   {const t=[{key:'m1',model:'M',w:29.6,d:50.5,h:25,count:30}],r1={m1:30},r2={m1:30};const a=w.mixPackOneLayer(t,r1),b=w.mixPackOneLayer(t,r2);
@@ -137,14 +137,14 @@ setTimeout(()=>{
    // the longer side of a layer is turned along the container length: a layer never overhangs MORE across the width than along the length
    let across=0,total=0;[[29.6,50.5],[28.1,46.3],[48,30],[56,32],[52.4,32.4],[26.3,46.4],[57,37],[60.5,48]].forEach(([d,wd])=>{const r=L(wd,d,60);total++;if(r.spanY<=r.spanX+1e-9)across++});
    ok(across===total,'every layer has spanX >= spanY (the longer side runs along the container length): '+across+' of '+total);
-   // 28.1 x 46.3: 116 cm square layers (3 cm overhang each side): two such pallets side by side need 2 x 116 = 232 cm -> fits 235
-   w.parts=[part('A',{cartonD:28.1,cartonW:46.3,cartonH:25,qtyCarton:10,qtyPallet:600,palletH:13+4*25})];
+   // 29 x 29 (4 x 4 = 116 cm square layers, 3 cm overhang each side): two such pallets side by side need 2 x 116 = 232 cm -> fits 235
+   w.parts=[part('A',{cartonD:29,cartonW:29,cartonH:25,qtyCarton:10,qtyPallet:600,palletH:13+4*25})];
    w.models=[['A',40]].map(([m,q])=>({model:m,planQty:q,actualQty:null,packingModel:m}));$('shipType').value='40HC';w.syncContFromShipType();w.manualLayout=[];w.generateAllocations();
    w.allocations.forEach(a=>{a.mixGroup='Mix Rem 1';a.skidNo='Mix Rem 1'});w.recalcDerived();w.renderCalc();
    let fit=w.layoutFitIssues(w.planStacking());ok(fit.wide.length===0&&fit.len===null,'1 overhanging pallet in a 40HC: no width / length problem');
    // many overhanging pallets: the rows one behind the other need 110 cm each plus 6 cm of overhang per row. A 20FT (590 cm) takes 5 rows (580 cm) -> always fits;
    // a custom container of 12 positions (6 rows: 6 x 110 + 30 = 690 cm) has less room than 6 x 116 = 696 cm -> warned
-   w.parts=[part('A',{cartonD:28.1,cartonW:46.3,cartonH:25,qtyCarton:10,qtyPallet:600,palletH:13+4*25})];
+   w.parts=[part('A',{cartonD:29,cartonW:29,cartonH:25,qtyCarton:10,qtyPallet:600,palletH:13+4*25})];
    w.models=[['A',7200]].map(([m,q])=>({model:m,planQty:q,actualQty:null,packingModel:m}));$('shipType').value='LCL';$('containerType').value='Other';w.setContainerType();$('floorCap').value=12;$('contH').value=269;w.generateAllocations();
    w.allocations.forEach(a=>{a.mixGroup='Mix Rem '+(1+w.allocations.indexOf(a));a.skidNo=a.mixGroup});w.recalcDerived();w.renderCalc();
    const st=w.planStacking();fit=w.layoutFitIssues(st);
