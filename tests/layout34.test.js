@@ -5,7 +5,7 @@ const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'h
 const w=dom.window,d=w.document,errs=[],alerts=[];w.addEventListener('error',e=>errs.push(e.message));
 let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 let confirmAnswer=true;w.alert=m=>alerts.push(String(m));w.confirm=m=>{alerts.push('CONFIRM: '+m);return confirmAnswer};
-const part=(model,o)=>Object.assign({model,description:model,qtyCarton:10,cartonD:40,cartonW:30,cartonH:25,qtyPallet:200,palletD:110,palletW:110,palletH:125,netPC:1.2,grossCarton:13,grossPallet:260},o||{});
+const part=(model,o)=>Object.assign({model,description:model,qtyCarton:10,cartonD:40,cartonW:30,cartonH:28,qtyPallet:200,palletD:110,palletW:110,palletH:125,netPC:1.2,grossCarton:13,grossPallet:260},o||{});
 const $=id=>d.getElementById(id);
 const setup=(ps,ms)=>{w.parts=ps;w.models=ms.map(([m,q])=>({model:m,planQty:q,actualQty:null,packingModel:m}));w.generateAllocations();w.renderCalc()};
 const cov=(pl,x,y)=>pl.some(p=>x>=p.x-1e-9&&x<=p.x+p.w+1e-9&&y>=p.y-1e-9&&y<=p.y+p.d+1e-9);

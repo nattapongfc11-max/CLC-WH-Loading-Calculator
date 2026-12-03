@@ -406,11 +406,21 @@ function recalcDerived(){allocations.forEach(a=>{delete a.topFree});autoSplitMix
 // Pallet height from the quantity on it. Stack = Y = two pallets of the SAME Model stacked (counted as 1 position): the bottom pallet is filled first
 // (Qty/Pallet STD), the top pallet carries the rest; up to one pallet of quantity there is no top pallet. A full pallet keeps the Part Master height;
 // a partial pallet = base + layers x layer thickness, so editing Qty/Pallet re-calculates the height (Mix pallets use the layer stack instead).
+// v3.26 · Part Master pallet height normally INCLUDES the 13 cm pallet (13 + layers x carton height). A record that holds the load ALONE (whole layers of cartons, e.g. 3 x 43.3 = 129.9)
+// does not: the calculation adds the 13 cm pallet itself (129.9 -> 142.9). Part Master is not changed. Only a height that is clearly a whole number of layers (within 0.5 cm) and
+// NOT 13 cm + whole layers counts as "load only"; anything else is taken as it is.
+function pmBaseMissing(p){
+  const ph=n(p.palletH),h=n(p.cartonH);if(!(ph>MIX_BASE_H&&h>=10&&n(p.palletD)>=60&&n(p.palletW)>=60))return false;   // a loose-carton record (the "pallet" is the carton itself) has no pallet at all
+  const k0=Math.round(ph/h);if(k0<1)return false;
+  const k1=Math.round((ph-MIX_BASE_H)/h),d0=Math.abs(ph-k0*h),d1=k1>=1?Math.abs(ph-MIX_BASE_H-k1*h):Infinity;
+  return d0<=0.5&&d0<d1-1e-9;
+}
+function pmSpan(p){return n(p.palletH)-(pmBaseMissing(p)?0:MIX_BASE_H)}   // the height of the cartons alone on a full pallet
 function unitHeights(a){
   const p=partFor(a.packingModel)||partFor(a.shipmentModel);if(!p)return [];
   const ph=n(p.palletH),ch=n(p.cartonH),qc=n(p.qtyCarton),qp=n(p.qtyPallet),q=n(a.qtyPallet);
   if(!(ph>MIX_BASE_H&&qc>0&&qp>0&&q>0))return [];
-  const span=ph-MIX_BASE_H,Lfull=Math.max(1,Math.round(span/(ch>0?ch:span))),layerH=span/Lfull,perLayer=(qp/qc)/Lfull;
+  const span=pmSpan(p),Lfull=Math.max(1,Math.round(span/(ch>0?ch:span))),layerH=span/Lfull,perLayer=(qp/qc)/Lfull;
   const hOf=x=>{const layers=Math.max(1,Math.ceil((x/qc)/perLayer-1e-9));return Math.round((MIX_BASE_H+layers*layerH)*10)/10};
   if(String(a.stack).toUpperCase()!=='Y'||q<=qp+1e-9)return [hOf(q)];
   return [hOf(qp),hOf(q-qp)];
@@ -751,25 +761,81 @@ function mixFiveBlocks(t,r,E){
   }}
   return top.slice(0,12).map(c=>Object.assign(c,{pin:true}));
 }
+// v3.26 · Pinwheel for a layer that mixes Models (the warehouse way: FH-S725BT x 8 = four arms of 2 cartons turned around the centre).
+// Four ARMS turned around the middle: the top arm lies along x, the right arm along y, the bottom arm along x, the left arm along y. An arm is a straight grid of cartons
+// of ONE footprint (Models with the same carton size share arms, so S5250 and S4250 can sit in the same arm); the arms of one pinwheel may be different sizes.
+// A carton with a longer side than the arm is thick: the arm must be longer than it is thick (P > Q) so a small hole stays in the centre, and the whole thing must fit the 116 cm envelope.
+const MIX_PIN_GAP=5;
+function mixClassPinwheels(live,rem,E){
+  const E7=1e-7,TOL=0.3,cls=[];
+  live.forEach(t=>{
+    const r=rem[t.key]||0;if(r<=0)return;
+    const c=cls.find(x=>(Math.abs(x.w-t.w)<=TOL&&Math.abs(x.d-t.d)<=TOL)||(Math.abs(x.w-t.d)<=TOL&&Math.abs(x.d-t.w)<=TOL));
+    if(c){c.types.push(t);c.total+=r}else cls.push({w:t.w,d:t.d,types:[t],total:r});
+  });
+  const need=cls.reduce((s,c)=>s+c.total,0);   // the layer must take ALL the cartons left (it is the top layer), and four arms hold at most 16
+  if(need<4||need>16)return [];
+  const opts=[];
+  cls.forEach((c,ci)=>{[[c.w,c.d],[c.d,c.w]].forEach(([cw,cd],k)=>{
+    if(k===1&&Math.abs(cw-cd)<E7)return;   // a square carton has one orientation
+    for(let i=1;i<=4;i++)for(let j=1;j<=4;j++){const P=i*cw,Q=j*cd,cnt=i*j;if(cnt>c.total||!(P-Q>E7)||P+Q>E+E7)continue;opts.push({ci,cw,cd,i,j,P,Q,cnt})}
+  })});
+  if(opts.length<1||opts.length>28)return [];
+  const left=cls.map(c=>c.total),found=[];
+  const overlap=(a,b)=>a.x<b.x+b.w-E7&&b.x<a.x+a.w-E7&&a.y<b.y+b.h-E7&&b.y<a.y+a.h-E7;
+  const O=opts.length;
+  for(let i1=0;i1<O;i1++){const a1=opts[i1];if(left[a1.ci]<a1.cnt)continue;left[a1.ci]-=a1.cnt;
+    for(let i2=i1;i2<O;i2++){const a2=opts[i2];if(left[a2.ci]<a2.cnt||a1.P+a2.Q>E+E7){continue}left[a2.ci]-=a2.cnt;
+      for(let i3=i1;i3<O;i3++){const a3=opts[i3];if(left[a3.ci]<a3.cnt||a2.P+a3.Q>E+E7){continue}left[a3.ci]-=a3.cnt;
+        for(let i4=i1;i4<O;i4++){const a4=opts[i4];if(left[a4.ci]<a4.cnt)continue;
+          const n=a1.cnt+a2.cnt+a3.cnt+a4.cnt;if(n!==need)continue;
+          const Wb=Math.max(a1.P+a2.Q,a3.P+a4.Q),Hb=Math.max(a2.P+a3.Q,a4.P+a1.Q);if(Wb>E+E7||Hb>E+E7)continue;
+          const arms=[{x:0,y:0,w:a1.P,h:a1.Q,o:a1},{x:Wb-a2.Q,y:0,w:a2.Q,h:a2.P,o:a2},{x:Wb-a3.P,y:Hb-a3.Q,w:a3.P,h:a3.Q,o:a3},{x:0,y:Hb-a4.P,w:a4.Q,h:a4.P,o:a4}];
+          let bad=false;for(let u=0;u<4&&!bad;u++)for(let v=u+1;v<4;v++)if(overlap(arms[u],arms[v])){bad=true;break}
+          if(bad)continue;
+          // play between the arms: where two arms meet, the gap (cm) between them (0 = touching); more than 5 cm is no pinwheel any more
+          const gap=Math.max((Wb-a2.Q)-a1.P,(Hb-a3.Q)-a2.P,(Wb-a3.P)-a4.Q,(Hb-a4.P)-a1.Q);
+          if(gap>MIX_PIN_GAP+E7)continue;
+          found.push({n,Wb,Hb,gap,arms});
+        }
+        left[a3.ci]+=a3.cnt}
+      left[a2.ci]+=a2.cnt}
+    left[a1.ci]+=a1.cnt}
+  if(!found.length)return [];
+  found.sort((p,q)=>p.gap-q.gap||p.Wb*p.Hb-q.Wb*q.Hb);
+  return found.slice(0,6).map(f=>{
+    const ox=(E-f.Wb)/2,oy=(E-f.Hb)/2,cnt=cls.map(c=>({c,k:0,t:0})),pl=[],used={};
+    f.arms.forEach((arm,ai)=>{
+      const o=arm.o,horiz=ai%2===0,fw=horiz?o.cw:o.cd,fd=horiz?o.cd:o.cw,nx=horiz?o.i:o.j,ny=horiz?o.j:o.i,st=cnt[o.ci];
+      for(let iy=0;iy<ny;iy++)for(let ix=0;ix<nx;ix++){
+        while(st.k>=(rem[st.c.types[st.t].key]||0)&&st.t<st.c.types.length-1){st.t++;st.k=0}
+        const t=st.c.types[st.t];st.k++;used[t.key]=(used[t.key]||0)+1;
+        pl.push({key:t.key,model:t.model,x:ox+arm.x+ix*fw,y:oy+arm.y+iy*fd,w:fw,d:fd,rotated:!(Math.abs(fw-t.w)<=TOL&&Math.abs(fd-t.d)<=TOL),area:fw*fd,h:t.h||0});
+      }
+    });
+    return {n:f.n,blocks:f.arms,used,pl,pin:true,cls:true};
+  });
+}
 function mixPlaceBlocks(c){
   const pl=[];
   c.blocks.forEach(b=>{let left=b.cnt;for(let iy=0;iy<b.ny&&left>0;iy++)for(let ix=0;ix<b.nx&&left>0;ix++){pl.push({key:b.t.key,model:b.t.model,x:b.x+ix*b.w,y:b.y+iy*b.d,w:b.w,d:b.d,rotated:b.rot,area:b.w*b.d,h:b.t.h||0});left--}});
   return pl;
 }
 // every standard pattern that carries cartons from `remaining` (the candidates are ranked by mixPackOneLayerRaw)
-function mixStructRuns(live,remaining,demand){
+function mixStructRuns(live,remaining,demand,withClassPin){
   // demand (optional) = how many cartons the layer may take of each Model (fewer than remaining); the counts left over are always taken from `remaining`
   const rem={},dem=demand||remaining;live.forEach(t=>{rem[t.key]=Math.max(0,dem[t.key]||0)});
   const minDim=Math.min(...live.map(t=>Math.min(t.w,t.d))),memo=new Map();
   const depth=live.length>2||minDim<20?(minDim<14?2:3):4;   // small cartons / many Models: fewer nested blocks (the layer holds many cartons, the exact pattern matters less and the search grows fast)
   let cands=mixFillBlocks(live,rem,MIX_ENV,MIX_ENV,depth,memo,minDim);
   if(live.length===1)cands=cands.concat(mixPinwheelBlocks(live[0],rem[live[0].key],MIX_ENV));
+  else if(withClassPin)cands=cands.concat(mixClassPinwheels(live,rem,MIX_ENV));
   if(live.length===1){const bestN=Math.max(0,...cands.map(c=>c.n));if(rem[live[0].key]>=4)cands=cands.concat(mixFiveBlocks(live[0],rem[live[0].key],MIX_ENV).filter(c=>c.n>=bestN))}
   return cands.filter(c=>c.n>0).map(c=>{
-    const pl=mixPlaceBlocks(c),rem2=Object.assign({},remaining);Object.keys(c.used).forEach(k=>{rem2[k]=(remaining[k]||0)-c.used[k]});
+    const pl=c.pl||mixPlaceBlocks(c),rem2=Object.assign({},remaining);Object.keys(c.used).forEach(k=>{rem2[k]=(remaining[k]||0)-c.used[k]});
     let fr=[{x:0,y:0,w:MIX_ENV,h:MIX_ENV}];pl.forEach(p=>{fr=mixSplitFreeRects(fr,{x:p.x,y:p.y,w:p.w,h:p.d})});
     const r=mixFinishLayer(pl,fr,rem2,c.pin?'pinwheel':'block',c.pin);
-    r.blocks=c.blocks.length;r.pattern=c.pin?'pinwheel':live.length>1&&new Set(c.blocks.map(b=>b.t.key)).size>1?'zones':c.blocks.length===1?'column':'split';
+    r.classPin=!!c.cls;r.blocks=c.blocks.length;r.pattern=c.pin?'pinwheel':live.length>1&&new Set(c.blocks.map(b=>b.t.key)).size>1?'zones':c.blocks.length===1?'column':'split';
     return r;
   });
 }
@@ -788,7 +854,7 @@ function mixPackOneLayerRaw(types,remaining){
   // v3.15: the layer is one of the STANDARD patterns (Column / Split / Pinwheel / Zones); the most cartons win, then the pattern that overhangs the pallet least.
   // The old greedy runs (free-form, with odd gaps) are only the fallback when a layer holds more than 4 Models or no pattern fits.
   const live=types.filter(t=>(remaining[t.key]||0)>0);
-  let runs=live.length&&live.length<=4?mixStructRuns(live,remaining):[];
+  let runs=live.length&&live.length<=4?mixStructRuns(live,remaining,null,true):[];
   const struct=runs.length>0;
   if(!struct){
     const modes=[0,1,2,3,4,5];for(let k=0;k<MIX_RANDOM_RUNS;k++)modes.push(7+k);
@@ -797,6 +863,12 @@ function mixPackOneLayerRaw(types,remaining){
     mixPinwheelSeeds(types,remaining).forEach(seed=>runs.push(mixRunLayer(types,remaining,6,seed)));
   }
   const total=Object.keys(remaining).reduce((s,k)=>s+Math.max(0,remaining[k]||0),0);
+  // v3.26: the mixed-Model Pinwheel (mixClassPinwheels) is only for the incomplete TOP layer: a full layer keeps its pure Column / Split / Zones blocks (one Model per block)
+  let isTop=false;
+  if(struct&&runs.some(r=>r.classPin)){
+    isTop=Math.max(0,...runs.map(r=>r.placed))===total;   // this layer takes ALL the cartons left: it is the last (top) layer
+    if(!isTop){const keep=runs.filter(r=>!r.classPin);if(keep.length)runs=keep}
+  }
   const maxC=Math.max(0,...runs.map(r=>r.placed));
   // Full layers land on an EVEN number of cartons (4, 6, 8 ... as packed in the warehouse: 98% of the Part Master layers are even):
   // when the best layout is odd and an even layout with one carton fewer exists that still spans the pallet (no side shorter than 98 cm), take the even one.
@@ -815,9 +887,9 @@ function mixPackOneLayerRaw(types,remaining){
   // a FULL layer keeps its gaps away from the pallet edges: the largest area, the gaps away from the edges, the least overhang, the fewest blocks (the simplest pattern),
   // a centred load, the smallest hole inside the layer, the smallest height gap
   let partial=false;
-  if(struct&&maxC>0&&maxC<total+1e-9&&maxC===total){const hugeRem={};live.forEach(t=>{hugeRem[t.key]=9999});const capFull=Math.max(0,...mixStructRuns(live,hugeRem).map(r=>r.placed));partial=maxC<capFull}
+  if(struct&&maxC>0&&maxC<total+1e-9&&maxC===total){const hugeRem={};live.forEach(t=>{hugeRem[t.key]=9999});const capFull=Math.max(0,...mixStructRuns(live,hugeRem).filter(r=>!r.classPin).map(r=>r.placed));partial=maxC<capFull}
   pool.sort(partial?(a,b)=>
-    (b.usedArea-a.usedArea)||
+    tol(b.usedArea-a.usedArea,.5)||
     tol(a.spanArea-b.spanArea,1)||
     ((b.sym?1:0)-(a.sym?1:0))||
     tol(a.overhang-b.overhang,.5)||
@@ -827,7 +899,7 @@ function mixPackOneLayerRaw(types,remaining){
     ((PAT[a.pattern]||0)-(PAT[b.pattern]||0))||
     ((a.mode+'')<(b.mode+'')?-1:1)
   :(a,b)=>
-    (b.usedArea-a.usedArea)||
+    tol(b.usedArea-a.usedArea,.5)||
     ((b.sym?1:0)-(a.sym?1:0))||
     tol(a.voidIn-b.voidIn,150)||
     tol(a.edgeHole-b.edgeHole,30)||
@@ -1305,7 +1377,7 @@ function palletLevels(pl,layouts){
   const a=pl.rows[0],p=partFor(a.packingModel)||partFor(a.shipmentModel)||{},w=n(a.cartonW),d=n(a.cartonD),h=n(a.cartonH);
   const qc=n(p.qtyCarton)||n(a.qtyCarton),qp=n(p.qtyPallet),ph=n(p.palletH),q=n(a.qtyPallet);
   if(!(w>0&&d>0&&h>0&&qc>0&&qp>0&&ph>MIX_BASE_H&&q>0))return {parts:[],bad:true};
-  const Lfull=Math.max(1,Math.round((ph-MIX_BASE_H)/h)),per=Math.max(1,Math.round((qp/qc)/Lfull)),qs=pl.units?[Math.min(q,qp),q-Math.min(q,qp)].filter(x=>x>1e-9):[q];
+  const Lfull=Math.max(1,Math.round(pmSpan(p)/h)),per=Math.max(1,Math.round((qp/qc)/Lfull)),qs=pl.units?[Math.min(q,qp),q-Math.min(q,qp)].filter(x=>x>1e-9):[q];
   // how the cartons of ONE layer lie on the 110x110 pallet (only drawn when the packing really gives that many per layer)
   const full=mixPackOneLayer([{key:'u',model:a.shipmentModel,w,d,h,count:per}],{u:per}),orient=full.placed===per?(()=>{const o=new Map();full.placements.forEach(z=>{const k=z.w+'x'+z.d+'|'+z.rotated;if(!o.has(k))o.set(k,{w:z.w,d:z.d,rot:z.rotated,count:0});o.get(k).count++});return [...o.values()]})():[];
   const parts=qs.map(x=>{const ctn=Math.max(1,Math.ceil(x/qc-1e-9)),lv=[];let left=ctn;

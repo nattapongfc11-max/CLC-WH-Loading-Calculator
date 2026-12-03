@@ -194,6 +194,20 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.26 – PTM-261203-S-005: Layer 3 laid as a Pinwheel · the 13 cm pallet added to a "load only" Part Master height
+
+Reported on PTM-261203-S-005 (Manual Mix of 4 Models, 24 cartons, plus Full pallet 1 of DEH-S4250BT/XNGS).
+
+- **Layer 3 = Pinwheel (like the FH-S725BT x 8 photo).** The incomplete TOP layer of that pallet (S5250 x 5 + S4250 x 1 + FH x 2) was drawn as "Zones" (blocks side by side). It is now four arms turned around the centre: arm 1 = S4250 + S5250, arm 2 = S5250 x 2, arm 3 = S5250 x 2, arm 4 = FH x 2. Same height (133.9 cm), every carton placed, nothing hangs over the pallet, and the layer is smaller (107.2 x 104.4 cm instead of 112.8 x 104.4).
+  - New `mixClassPinwheels()`: the arms of one pinwheel may be different carton sizes; Models with the same carton size share arms. It is only tried for the layer that takes ALL the cartons left (the top layer), for 4 to 16 cartons, and only when the play between two arms is at most 5 cm (`MIX_PIN_GAP`); otherwise the old patterns apply. Full layers are not changed (Layer 1 stays a Column of X7850 x 8, Layer 2 the FH Pinwheel).
+  - The area comparison of two layouts now ignores float noise (0.5 cm²) so that the next rules (symmetry, void, overhang) decide.
+- **13 cm pallet added to a "load only" height.** A Part Master pallet height normally includes the 13 cm pallet (13 + layers x carton height). DEH-S4250BT/XNGS holds 129.9 = 3 x 43.3 (the cartons alone), so Full pallet 1 showed 130 cm. `pmBaseMissing()` recognises such a record (height = whole layers within 0.5 cm and NOT 13 cm + whole layers, a real pallet size >= 60 cm) and the calculation adds the 13 cm: **129.9 -> 142.9 cm**. A partial pallet of that Model is now 13 + n x 43.3 (before: 13 + n x 38.97).
+  - **Part Master is not changed.** Records where the 13 cm is already inside (about 1,400 of them), loose-carton records (pallet = the carton) and heights that match neither pattern (about 2,100) are used exactly as before.
+  - Saved plans keep their stored heights until their rows are recalculated (open the plan in Shipment Order Record and change / re-enter a Qty/Pallet, then Save).
+- Test: `tests/s005v326.test.js` (the real S-005 cartons, the rule, the app flow); the shared test fixtures with a 125 cm pallet now use 28 cm cartons (13 + 4 x 28 = 125) so they stay "13 cm included".
+
+No database change in v3.26.
+
 ## v3.25 – Weights and dimensions are shown as whole numbers
 
 Weights (kg) and dimensions (cm) no longer show decimals in the plan screens and print documents: 61.9 × 42.8 cm is shown as 62 × 43, 133.9 cm as 134, 788.4 kg as 788.
