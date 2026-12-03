@@ -30,7 +30,7 @@ setTimeout(async()=>{
   const sl=w.slipHtml(p),sdoc=new w.DOMParser().parseFromString(sl,'text/html'),st=sdoc.querySelector('table.pat');
   ok($('pdAllocTitle').textContent==='Pallet Allocation Detail','Plan Detail: the section is called "Pallet Allocation Detail"');
   ok(!!pd&&!!st&&headOf(pd).join('|')===headOf(st).join('|'),'Plan Detail: same columns as the Slip ('+(pd?headOf(pd).join(' · '):'-')+')');
-  ok(headOf(pd).join('|')==='No.|Model No.|Stack|Qty/ Pallet|Pallet Seq|Pallet No.|D × W × H (cm)|Gross kg|Remark','columns: No. · Model No. · Stack · Qty/Pallet · Pallet Seq · Pallet No. · D×W×H · Gross kg · Remark');
+  ok(headOf(pd).join('|')==='No.|Model No.|Stack|Qty/ Pallet|Pallet Seq|Pallet No.|D × W × H (cm)|Net kg|Gross kg|Remark','columns: No. · Model No. · Stack · Qty/Pallet · Pallet Seq · Pallet No. · D×W×H · Net kg · Gross kg · Remark (v3.28: Net kg added)');
   ok(JSON.stringify(rowsOf(pd))===JSON.stringify(rowsOf(st))&&rowsOf(pd).length===w.allocations.length,'Plan Detail rows are the Slip rows, one per allocation ('+rowsOf(pd).length+')');
   const tf=[...pd.querySelectorAll('tfoot td')].map(c=>c.textContent.trim());
   ok(tf[0]==='TOTAL'&&tf.join('|').includes(w.eval('fmt')(p.summary.qty))&&tf.join('|').includes(w.eval('fmt')(p.summary.pallets)+' plt')&&tf.join('|').includes(w.eval('fmt')(p.summary.gross)),'TOTAL row: qty, pallets and gross equal the saved summary ('+tf.filter(Boolean).join(' · ')+')');

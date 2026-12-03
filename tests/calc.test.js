@@ -12,11 +12,11 @@ setTimeout(()=>{
   setup([['A',500]],[part('A')]);
   const th=[...d.querySelectorAll('table.allocation thead th')];const names=th.map(x=>x.textContent.trim());
   ok(!names.includes('CTN.NO')&&!/ctnNo/.test(d.getElementById('allocations').innerHTML),'CTN.NO column removed (header and cells)');
-  ok(names[0]==='Separate Type Model','first column is Separate Type Model');
+  ok(names[0]==='Model','first column is Model (v3.28: was "Separate Type Model")');
   ok(!names.includes('Skid Pallet Total')&&names.filter(x=>/^Skid Pallet No\./.test(x)).length===1,'Skid Pallet Total column removed; one Skid Pallet No. column');
   const skidTh=th.find(x=>/^Skid Pallet No\./.test(x.textContent.trim()));ok(skidTh&&!skidTh.classList.contains('col-pack'),'Skid Pallet No. is visible by default (not hidden with Packing Details)');
   ok(d.querySelectorAll('#allocations tr').length>0&&[...d.querySelectorAll('#allocations tr')].every(tr=>tr.children.length===th.length),'every row has one cell per header ('+th.length+' columns)');
-  ok(/\.allocation \.model-input\{[^}]*font-weight:700/.test(html)&&d.querySelector('#allocations input.model-input'),'Separate Type Model text is bold');
+  ok(/\.allocation \.model-input\{[^}]*font-weight:700/.test(html)&&d.querySelector('#allocations input.model-input'),'Model text is bold');
   ok(w.allocations.every(a=>n(a.ctnNo)>0),'CTN count is still calculated internally (summary / mix layout)');
   function n(v){return Number(v)||0}
   // ---- Skid numbering is automatic

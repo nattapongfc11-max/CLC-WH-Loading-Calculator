@@ -194,6 +194,20 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.28 – Pallet Allocation: Pallet Dimension Calculation + 3D for every pallet · one "Print Slip & Sketch" button · column / box sizes · Mix gross once · Net kg on the Slip · full-width page
+
+Requested on WH Calculate (Shipment Order Record) · 3 Pallet Allocation.
+
+- **"Mix Pallet Dimension Calculation" → "Pallet Dimension Calculation".** It now has a card (Layer table + 3D picture, drag to rotate) for EVERY physical pallet in Pallet Seq order, not only Mix pallets / Pallet เศษ: a full pallet or a part pallet of ONE Model is laid out layer by layer with the same layer packer, using the same cartons-per-layer figure as its height and its Sketch (`soloPalletGroups()`); a Stack = Y position of one Model gives 2 cards (bottom, top). Hide / Show Pallet Dimensions hides / shows all cards. When a Part Master record does not add up (e.g. DMH-Z5350BT02/XNCS: 142 cm vs 13 + 3 layers x 35.5) the card says so; the pallet H in the allocation row is not changed.
+- **One button "Print Slip & Sketch"** (replaces "Print Shipment Slip" and "Print Sketch"): one click opens ONE print window / one PDF with the Shipment Detail Slip (A4 portrait) followed by the Loading Sketch (A4 landscape, 1 or more pages; named page `@page sk`). A Carton load has no sketch and still prints the slip only (its own button). `printShipmentSlip()` / `printSketch()` still exist; the Print Sketch button inside Plan Detail and the Booking dialog is unchanged.
+- **Column "Separate Type Model" → "Model"**; the Model box is wider (200 px) and the Pallet D × W × H boxes are wider (60 px) so a whole code / number shows.
+- **Gross Weight of a Mix pallet** is shown once: the total of the pallet on its FIRST row, blank on the next rows of that pallet (screen and Slip; Net stays per row; every total is unchanged).
+- **Shipment Detail Slip:** new **Net kg** column (before Gross kg) and the total Net kg in the TOTAL row.
+- **Full screen:** the page content is no longer limited to 1360 px; it uses the whole screen width.
+- Test: `tests/ui328.test.js`; older tests follow the new header / column / button names (calc, slip319, sketch, nav320).
+
+No database change in v3.28.
+
 ## v3.27 – PTM-261203-S-006: one "cartons per layer" figure for the height and the drawing
 
 Reported on PTM-261203-S-006: the system calculated 4 cartons per layer (a 206.5 cm pallet) but 6 really fit on one layer.

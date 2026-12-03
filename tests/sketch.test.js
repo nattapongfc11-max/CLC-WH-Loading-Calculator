@@ -114,7 +114,7 @@ const USER_QTY=[192,448,192,64,1216,448];
   ok(S.printed.length===1&&/Other · 580×235×239 cm/.test(S.printed[0])&&/PTM-261126-S-009/.test(S.printed[0]),'sketch of a saved plan uses THAT plan (container Other 580×235×239), not the open form (40HC)');
   ok(JSON.stringify([w.models,w.allocations,d.getElementById('containerType').value,d.getElementById('floorCap').value])===snap,'the open form (models, allocations, container fields) is restored afterwards');
   w.plans=[{planId:'EMPTY',allocations:[]}];S.alerts.length=0;w.printSketchPlan('EMPTY');ok(S.alerts.length===1&&S.printed.length===1,'plan without pallet data: message, nothing printed');
-  ok(!!d.getElementById('printSketchBtn')&&/Print Sketch/.test(d.getElementById('printSketchBtn').textContent),'"Print Sketch" button next to Print Shipment Slip');
+  ok(!!d.getElementById('printSlipSketchBtn')&&/Print Slip & Sketch/.test(d.getElementById('printSlipSketchBtn').textContent)&&!d.getElementById('printSketchBtn')&&!/printShipmentSlip\(\)">▤ Print Shipment Slip<\/button><button class="btn green" id="printSketchBtn"/.test(d.documentElement.innerHTML),'v3.28: ONE "Print Slip & Sketch" button replaces the two buttons');
   w.newPlan();S.alerts.length=0;w.printSketch();ok(S.alerts.length===1,'Print Sketch with no plan: message');
 
   // ---------- 3D View in Delivery Booking ----------
