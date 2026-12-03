@@ -84,7 +84,7 @@ const USER_QTY=[192,448,192,64,1216,448];
   // layer-by-layer detail: every pallet card lists its Layers, and the cartons of the layers add up to the pallet's cartons
   ok(D.groups.every(g=>g.levels.parts.length===(g.pl.units?g.pl.units.length:1)&&g.levels.parts.every(lv=>lv.length>0)),'every pallet card has its Layer list (one list per physical pallet of a Stack = Y position)');
   ok(D.groups.every(g=>g.levels.parts.reduce((s,lv)=>s+lv.reduce((a,x)=>a+x.cartons,0),0)===g.ctn),'cartons in the Layers add up to the cartons of the pallet ('+D.groups.map(g=>g.ctn).join(',')+')');
-  ok((h.match(/<b>Layer \d/g)||[]).length>=D.groups.length&&/ctn\/layer/.test(h)&&/61\.9×42\.8/.test(h),'Layer lines show cartons per layer and the carton footprint (W×D cm)');
+  ok((h.match(/<b>Layer \d/g)||[]).length>=D.groups.length&&/ctn\/layer/.test(h)&&/62×43/.test(h),'Layer lines show cartons per layer and the carton footprint (W×D cm)');
   // top-view floor plan: every pallet number is on it, front / door marked
   ok(D.plan.includes('หัวตู้')&&D.plan.includes('ประตู')&&all.every(sq=>new RegExp('>[▲▼]? ?'+sq+'<').test(D.plan)),'floor plan (top view) shows every Pallet No., front and door');
   // label layout: the bigger labels of the sketch never sit on top of each other
