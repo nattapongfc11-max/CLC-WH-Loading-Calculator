@@ -6,7 +6,8 @@
 export const ROLES = ['admin', 'logistics', 'warehouse', 'viewer'];
 export const ALL_PERMS = ['plans.view', 'plans.view_own', 'plans.edit', 'plans.create', 'plans.slide', 'plans.delete', 'plans.delete_own', 'parts.view', 'parts.edit', 'parts.delete', 'masters.view', 'masters.edit', 'masters.delete', 'photos.view', 'photos.edit'];
 export const MIN_PASSWORD = 8, MAX_PASSWORD = 72;   // 72 = bcrypt limit used by Supabase Auth
-const DEFAULT_ORIGINS = ['https://nattapongfc11-max.github.io', 'http://localhost:8000', 'http://localhost:8080', 'http://127.0.0.1:8000'];
+// v3.29: the site is moving to the GitHub Organization ptm-warehouse; both addresses are allowed during and after the move
+const DEFAULT_ORIGINS = ['https://nattapongfc11-max.github.io', 'https://ptm-warehouse.github.io', 'http://localhost:8000', 'http://localhost:8080', 'http://127.0.0.1:8000'];
 
 export const cleanEmail = v => String(v == null ? '' : v).trim().toLowerCase();
 export const validEmail = e => e.length <= 254 && /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/.test(e);

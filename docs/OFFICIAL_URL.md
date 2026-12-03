@@ -1,3 +1,28 @@
+# ย้าย URL ไปที่ GitHub Organization `ptm-warehouse` (ตัดสินใจแล้ว · v3.29)
+
+URL ใหม่: `https://ptm-warehouse.github.io/CLC-WH-Loading-Calculator/` (ไม่มีชื่อบัญชีส่วนตัวแล้ว) — repo เดิมย้ายไปอยู่ใต้ Organization ข้อมูลผู้ใช้ / แผน / สิทธิ์อยู่ใน Supabase จึงไม่หาย; PR และประวัติโค้ดย้ายตามไปด้วย
+
+## เช็กลิสต์ (ทำตามลำดับ)
+**A. เตรียมก่อนย้าย (ปลอดภัย · URL เดิมยังใช้ได้ตลอด)**
+1. Merge PR v3.29 (โค้ดใช้ได้ทั้ง 2 URL) แล้วรอให้ GitHub Pages อัปเดต
+2. **Supabase → Authentication → URL Configuration → Redirect URLs** เพิ่ม `https://ptm-warehouse.github.io/CLC-WH-Loading-Calculator/` และ `https://ptm-warehouse.github.io/CLC-WH-Loading-Calculator/**` (ของเดิมเก็บไว้)
+3. **Cloudflare R2 → bucket → Settings → CORS policy** ใส่ `AllowedOrigins` ทั้ง `https://ptm-warehouse.github.io` และ `https://nattapongfc11-max.github.io` (ไม่มี `/` ท้าย ไม่มี path)
+4. **Edge Functions `users` และ `photos`**: deploy เวอร์ชันใหม่จาก repo (รับ origin ใหม่) — ถ้าเคยตั้ง secret `ALLOWED_ORIGINS` ไว้ ให้เพิ่ม `,https://ptm-warehouse.github.io` แทน
+
+**B. ย้ายจริง (ทำโดยเจ้าของบัญชี GitHub)**
+5. GitHub → รูปโปรไฟล์ → **Your organizations → New organization** → แผน **Free** → ชื่อ `ptm-warehouse` (ถ้าชื่อซ้ำ เลือกชื่ออื่นแล้วแจ้งผม จะปรับเอกสาร/โค้ดตาม)
+6. repo → **Settings → General → Danger Zone → Transfer ownership** → เลือก `ptm-warehouse` → พิมพ์ชื่อ repo ยืนยัน
+7. repo ที่ย้ายแล้ว → **Settings → Pages** ตรวจว่า Source = `main` / root → รอ 1–5 นาที → เปิด `https://ptm-warehouse.github.io/CLC-WH-Loading-Calculator/` ทดสอบ Login
+8. **Supabase → URL Configuration → Site URL** = URL ใหม่
+
+**C. หลังย้าย**
+9. ผู้ใช้ทุกคนเปิด URL ใหม่ แล้ว **Login ใหม่ 1 ครั้ง** (session / โลโก้ที่อัปโหลด / ภาษาที่เลือก เก็บแยกตาม URL); ใครติดตั้งเป็นแอป (PWA) ไว้ ให้ถอนแล้วติดตั้งใหม่จาก URL ใหม่; อัปเดตบุ๊กมาร์ก
+10. **URL เดิมจะเปิดไม่ได้** (GitHub ไม่ทำ redirect ให้ github.io) — ถ้าต้องการให้ลิงก์เก่าที่แจกไปแล้วพาไปที่ใหม่ ให้สร้าง repo ชื่อ `CLC-WH-Loading-Calculator` ใต้บัญชีเดิม เปิด Pages แล้วใส่ `index.html` บรรทัดเดียว: `<meta http-equiv="refresh" content="0;url=https://ptm-warehouse.github.io/CLC-WH-Loading-Calculator/">`
+11. ลบ origin เก่าออกจาก R2 CORS / Redirect URLs เมื่อไม่มีใครใช้ URL เดิมแล้ว
+12. **Claude / GitHub App:** ติดตั้ง GitHub App ที่ใช้กับ Claude ให้ครอบคลุม Organization `ptm-warehouse` และเพิ่ม repo ที่ย้ายแล้วอีกครั้ง มิฉะนั้นเปิด PR ต่อจากนี้ไม่ได้
+
+---
+
 # ทำให้ URL ของระบบ CLC เป็นทางการ
 
 ตอนนี้ระบบเปิดที่ `https://nattapongfc11-max.github.io/CLC-WH-Loading-Calculator/` ซึ่งเป็นชื่อบัญชี GitHub ส่วนตัว

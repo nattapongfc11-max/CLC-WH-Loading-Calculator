@@ -45,6 +45,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   r=await t.call('{not json');ok(r.status===400&&r.j.error==='bad_json','bad JSON -> 400');
   r=await t.call({...good,action:'delete'});ok(r.status===400&&t.log.length===0,'unknown action -> 400');
   r=await t.call(good,'OPTIONS');ok(r.status===204&&r.res.headers.get('access-control-allow-origin')==='https://nattapongfc11-max.github.io','CORS preflight allows the site origin');
+  r=await t.call(good,'OPTIONS',{origin:'https://ptm-warehouse.github.io'});ok(r.status===204&&r.res.headers.get('access-control-allow-origin')==='https://ptm-warehouse.github.io','v3.29: the new GitHub Organization address (ptm-warehouse.github.io) is allowed too');
   r=await t.call({...good},'POST',{origin:'https://evil.test'});ok(r.res.headers.get('access-control-allow-origin')==='https://nattapongfc11-max.github.io','a foreign origin is never echoed back');
 
   // validation: nothing is created for invalid input

@@ -6,12 +6,12 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 const TH=/[฀-๿]/;const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function scenario(o){
   o=o||{};
-  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://clc.test/'+(o.hash||'')});const w=dom.window;
+  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:(o.url||'https://clc.test/')+(o.hash||'')});const w=dom.window;
   w.alert=()=>{};w.confirm=()=>true;const calls={signUps:0};
   const q=()=>{const x={select(){return x},order(){return x},range(){return Promise.resolve({data:[],error:null})},eq(){return x},maybeSingle(){return Promise.resolve({data:o.role?{role:o.role,perms:null}:null,error:null})},then(f){return Promise.resolve({data:[],error:null}).then(f)}};return x};
   w.supabase={createClient:()=>({from:q,rpc(){return Promise.resolve({data:[],error:null})},
     auth:{getSession:async()=>({data:{session:o.session?{user:{id:'u1'}}:null}}),onAuthStateChange(){},signOut:async()=>{},
-      signUp:async()=>{calls.signUps++;if(o.throws)throw new Error('network down');return o.signUp||{data:{user:{identities:[{}]},session:null},error:null}},
+      signUp:async(a)=>{calls.signUps++;calls.args=a;if(o.throws)throw new Error('network down');return o.signUp||{data:{user:{identities:[{}]},session:null},error:null}},
       signInWithPassword:async()=>({error:null})},
     channel(){const c={on(){return c},subscribe(){return c}};return c}})};
   w.eval(sbjs);await wait(60);return {w,d:w.document,calls};
@@ -22,6 +22,11 @@ const amber=el=>/180,\s*83,\s*9|#b45309/i.test(el.style.color),green=el=>/21,\s*
   // ---- 1. normal new account: e-mail was sent, approval is still needed afterwards
   let S=await scenario({signUp:{data:{user:{identities:[{provider:'email'}]},session:null},error:null}});let b=await signUp(S);
   ok(S.calls.signUps===1,'new account: signUp called once');
+  // v3.29: the confirmation e-mail returns to the page the app runs on (not a fixed address): the old address, the new Organization address, a sub-page address
+  ok(S.calls.args.options.emailRedirectTo==='https://clc.test/','e-mail link returns to the current site folder ('+S.calls.args.options.emailRedirectTo+')');
+  for(const u of ['https://nattapongfc11-max.github.io/CLC-WH-Loading-Calculator/','https://ptm-warehouse.github.io/CLC-WH-Loading-Calculator/index.html','https://ptm-warehouse.github.io/CLC-WH-Loading-Calculator/?x=1']){
+    const T=await scenario({url:u});await signUp(T);const r=T.calls.args.options.emailRedirectTo;
+    ok(r===u.split('?')[0].replace(/[^/]*$/,''),'sign-up from '+u+' → returns to '+r)}
   ok(green(b)&&/ส่งอีเมลยืนยัน/.test(b.textContent)&&/Junk\/Spam/.test(b.textContent),'new account: says the confirmation e-mail was sent (check Junk/Spam)');
   ok(/ผู้ดูแลระบบต้องอนุมัติสิทธิ์/.test(b.textContent),'new account: tells the user an administrator must approve permissions after confirming');
   // ---- 2. e-mail already registered & confirmed (obfuscated user, identities = []) -> NO "check your e-mail"
