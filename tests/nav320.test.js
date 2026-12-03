@@ -41,7 +41,9 @@ setTimeout(async()=>{
   const trs=[...$('allocations').querySelectorAll('tr')];
   ok(trs.length>=6&&trs.every(r=>r.children.length===ths.length),'every row has as many cells as the header ('+ths.length+')');
   const A=w.allocations,n=x=>parseFloat(String(x).replace(/,/g,'')),fmt=w.eval('fmt');
-  ok(trs.every((r,i)=>r.children[iN].textContent===fmt(A[i].netKg)&&r.children[iG].textContent===fmt(A[i].grossLine)),'Net column = product weight (net/PC × qty); Gross column = product + Pallet (the value that used to be "Gross incl. Tare")');
+  // v3.28: a Mix pallet (several rows on one pallet) shows its TOTAL gross once, on its first row; the next rows of that pallet are blank. Net stays per row.
+  const pi=w.palletInfoOf(A);
+  ok(trs.every((r,i)=>{const g=pi.byRow.get(i),want=g.rows.length>1?(g.rows[0]===A[i]?fmt(g.rows.reduce((t,x)=>t+x.grossLine,0)):''):fmt(A[i].grossLine);return r.children[iN].textContent===fmt(A[i].netKg)&&r.children[iG].textContent===want}),'Net column = product weight (net/PC × qty); Gross column = product + Pallet, a Mix pallet shows its total once on the first row and blank on the next rows');
   ok(A.some(a=>a.grossLine-a.grossKgPallet===7)&&A.every(a=>a.grossLine-a.grossKgPallet===7||a.grossLine===a.grossKgPallet),'Pallet 7 kg is in the Gross column, once per physical pallet (a Mix Pallet counts it on its first row only)');
   ok(A.some(a=>a.grossLine===a.grossKgPallet),'... so the 2nd / 3rd row of a Mix Pallet carry no second Pallet');
   const sumG=A.reduce((s,a)=>s+a.grossLine,0),sumN=A.reduce((s,a)=>s+a.netKg,0);
