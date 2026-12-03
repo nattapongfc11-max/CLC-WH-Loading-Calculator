@@ -194,6 +194,15 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.22 – a Manual Mix Pallet stays ONE pallet
+
+When several Models were put on one pallet with **＋ Add Manual Pallet Row → รวมเป็น Mix Pallet เดียว (1 Physical Pallet)**, the 130 cm rule for automatic Mix groups split it again into Mix Pallet 1, 2 … (e.g. 4 Models, 24 cartons ≈ 168 cm became two pallets).
+
+- A Manual Mix Pallet is now locked as **one** Physical Pallet (`mixLock`); it is never split automatically, also after Recalculate, Actual WH Qty or a typed Qty/Pallet.
+- If it is taller than 130 cm the page keeps it as one pallet and warns: a toast when it is added, and the Mix Pallet card says "Manual · 1 Physical Pallet not split automatically · above 130 cm (check the container height / stacking)". The pallet is still checked against the container height; Save stays allowed when it fits.
+- Automatic Mix groups (remainder pallets) are split above 130 cm exactly as before. **Clear Manual Pallets** returns to the automatic arrangement.
+- "Separate pallet per Model" mode is unchanged. Test: `tests/manualmix322.test.js`.
+
 ## v3.21 – Manual Pallet keeps its quantity when the plan is recalculated
 
 A pallet set by hand is now **locked**. Before, any recalculation (Recalculate, typing an Actual WH Qty, adding a Model, pasting from Excel, changing a Stack) rebuilt every pallet from the Part Master and the quantity typed into a Manual pallet was lost.

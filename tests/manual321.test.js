@@ -68,7 +68,7 @@ setTimeout(()=>{
   w.allocations.push(Object.assign(w.makeAlloc(w.models[0],w.parts[0],5,0,160,'N','N',1),{remark:'Manual',manual:true}));
   w.generateAllocations();
   ok(man('A')[0].qtyPallet===160&&auto('A').length===0,'Manual 160 > Shipment 100: Manual kept, no automatic pallet added');
-  ok(toasts.some(t=>/เกินยอด/.test(t)&&/A/.test(t)),'a warning says the Manual quantity is over the Shipment Qty');
+  ok(toasts.some(t=>/เกินยอด/.test(t)&&/A 160/.test(t)),'a warning says the Manual quantity is over the Shipment Qty');
 
   // ---------- 7. Stack = Y Model: Manual above one pallet is a stacked pair, height follows
   setup([['B',300]]);
