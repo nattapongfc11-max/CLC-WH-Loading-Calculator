@@ -6,7 +6,7 @@ const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(
 let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
 w.alert=()=>{};w.confirm=()=>true;
 const part=(model,o)=>Object.assign({model,description:model,qtyCarton:10,cartonD:40,cartonW:30,cartonH:25,qtyPallet:200,palletD:110,palletW:110,palletH:125,netPC:1.2,grossCarton:13,grossPallet:260},o||{});
-const setup=(ms,ps)=>{w.parts=ps;w.models=ms.map(([m,q])=>({model:m,planQty:q,actualQty:null,packingModel:m}));w.generateAllocations();w.renderCalc()};
+const setup=(ms,ps)=>{w.parts=ps;w.allocations=[];w.models=ms.map(([m,q])=>({model:m,planQty:q,actualQty:null,packingModel:m}));w.generateAllocations();w.renderCalc()};
 setTimeout(()=>{
   // ---- table columns
   setup([['A',500]],[part('A')]);
@@ -30,10 +30,10 @@ setTimeout(()=>{
   w.editAlloc(idx,'palletH','99');w.editAlloc(idx,'remark','x');ok(w.allocations[idx].palletH===99,'height typed by the user stays while other fields change');
   w.editAlloc(idx,'qtyPallet','160');ok(Math.abs(w.allocations[idx].palletH-125)<0.3&&!w.allocations[idx].hManual,'editing Qty recalculates the height again ('+w.allocations[idx].palletH+' cm, 4 layers)');
   ok(d.querySelectorAll('#allocations .dim-input')[2].value==String(w.allocations[0].palletH),'height shown in the table');
-  w.parts=[part('A',{palletStack:'Y'})];w.models=[{model:'A',planQty:400,actualQty:null,packingModel:'A'}];w.generateAllocations();w.renderCalc();
+  w.parts=[part('A',{palletStack:'Y'})];w.allocations=[];w.models=[{model:'A',planQty:400,actualQty:null,packingModel:'A'}];w.generateAllocations();w.renderCalc();
   ok(w.allocations.length===1&&w.allocations[0].stack==='Y'&&w.allocations[0].palletH===250,'Stack = Y full pallet = 2 x 125');
   w.editAlloc(0,'qtyPallet','200');ok(Math.abs(w.allocations[0].palletH-2*125)>1&&w.allocations[0].palletH<250,'Stack = Y half quantity -> lower height ('+w.allocations[0].palletH+')');
-  w.parts=[part('P',{qtyCarton:4,qtyPallet:4,cartonD:33.5,cartonW:55.5,cartonH:48,palletD:33.5,palletW:55.5,palletH:48})];w.models=[{model:'P',planQty:4,actualQty:null,packingModel:'P'}];w.generateAllocations();w.renderCalc();
+  w.parts=[part('P',{qtyCarton:4,qtyPallet:4,cartonD:33.5,cartonW:55.5,cartonH:48,palletD:33.5,palletW:55.5,palletH:48})];w.allocations=[];w.models=[{model:'P',planQty:4,actualQty:null,packingModel:'P'}];w.generateAllocations();w.renderCalc();
   ok(w.allocations[0].palletH===48,'loose-carton part (pallet = 1 carton) keeps its height');
   // ---- Add Manual Pallet pop-up
   setup([['A',500],['B',300]],[part('A'),part('B',{qtyCarton:6,cartonD:55,cartonW:36,cartonH:30})]);
@@ -71,7 +71,7 @@ setTimeout(()=>{
   {const lay=(cap,stackOn)=>{d.getElementById('floorCap').value=cap;d.getElementById('stackPallet').checked=stackOn};
    const B=part('B',{qtyCarton:1,qtyPallet:100,cartonD:55,cartonW:36,cartonH:32,grossPallet:100}); // 4 layers x 32 + 13 cm pallet = 141 cm: taller than 130, and 125 + 141 = 266 <= 269
    const A=part('A'); // one full flat pallet 125 cm
-   w.parts=[A,B];w.models=[{model:'A',planQty:200,actualQty:null,packingModel:'A'},{model:'B',planQty:24,actualQty:null,packingModel:'B'}];
+   w.parts=[A,B];w.allocations=[];w.models=[{model:'A',planQty:200,actualQty:null,packingModel:'A'},{model:'B',planQty:24,actualQty:null,packingModel:'B'}];
    lay(1,false);w.generateAllocations();w.renderCalc();
    let gs=w.calculateMixPalletLayouts();
    ok(gs.length===2&&gs.every(g=>g.totalHeight<=130&&!g.topFree),'stacking off: Mix group is levelled and split into pallets <= 130 cm ('+gs.map(g=>g.totalHeight).join(',')+')');
@@ -86,9 +86,9 @@ setTimeout(()=>{
    d.getElementById('containerType').value='40HC';d.getElementById('contH').value=269;
    // a 155 cm master pallet may ride on top (limit is the container, not 130)
    const A2=part('A2',{palletH:100,grossPallet:260}),Z=part('Z',{palletH:155,grossPallet:200});
-   w.parts=[A2,Z];w.models=[{model:'A2',planQty:200,actualQty:null,packingModel:'A2'},{model:'Z',planQty:200,actualQty:null,packingModel:'Z'}];lay(1,true);w.generateAllocations();w.renderCalc();
+   w.parts=[A2,Z];w.allocations=[];w.models=[{model:'A2',planQty:200,actualQty:null,packingModel:'A2'},{model:'Z',planQty:200,actualQty:null,packingModel:'Z'}];lay(1,true);w.generateAllocations();w.renderCalc();
    const s2=w.planStacking();ok(s2.pairs.length===1&&s2.pairs[0].top.h===155&&s2.pairs[0].bottom.h===100&&s2.floorUsed===1,'155 cm pallet stacks on a flat 100 cm pallet (255 <= 269)');
-   w.parts=[part('A'),Z];w.models=[{model:'A',planQty:200,actualQty:null,packingModel:'A'},{model:'Z',planQty:200,actualQty:null,packingModel:'Z'}];w.generateAllocations();w.renderCalc();
+   w.parts=[part('A'),Z];w.allocations=[];w.models=[{model:'A',planQty:200,actualQty:null,packingModel:'A'},{model:'Z',planQty:200,actualQty:null,packingModel:'Z'}];w.generateAllocations();w.renderCalc();
    ok(w.planStacking().pairs.length===0&&w.planStacking().floorUsed===2,'125 + 155 = 280 > 269 -> not stacked');
    ok(w.planStacking().pairs.every(p=>p.bottom.flat),'bottoms always flat');
    lay(20,true);}
@@ -100,7 +100,7 @@ setTimeout(()=>{
   ok(w.allocations.filter(a=>a.shipmentModel==='B').every(a=>w.skidLabel(a).split('/')[1]===String(a.skidTotal))&&[...d.querySelectorAll('#allocations td.skidcell')].every(x=>/^\d+\/\d+$/.test(x.textContent)),'every row shows No./Total, numbered per model');
   // ---- Mix Pallets run on as 1, 2, 3 (split pieces included, custom names kept)
   {const C=part('C',{cartonH:25,qtyPallet:300,palletH:125}),D=part('D',{cartonH:20,qtyCarton:10,qtyPallet:200,palletH:60}),E=part('E',{cartonH:20,qtyCarton:10,qtyPallet:200,palletH:60});
-   w.parts=[C,D,E];w.models=[{model:'C',planQty:600,actualQty:null,packingModel:'C'},{model:'D',planQty:100,actualQty:null,packingModel:'D'},{model:'E',planQty:100,actualQty:null,packingModel:'E'}];w.generateAllocations();
+   w.parts=[C,D,E];w.allocations=[];w.models=[{model:'C',planQty:600,actualQty:null,packingModel:'C'},{model:'D',planQty:100,actualQty:null,packingModel:'D'},{model:'E',planQty:100,actualQty:null,packingModel:'E'}];w.generateAllocations();
    w.allocations.forEach(a=>{if(a.shipmentModel==='C'){a.mixGroup='Mix Pallet 1';a.skidNo='Mix Pallet 1'}else if(a.shipmentModel==='D'){a.mixGroup='Mix Pallet 2';a.skidNo='Mix Pallet 2'}else{a.mixGroup='Mix Special';a.skidNo='Mix Special'}});
    w.recalcDerived();w.renderCalc();
    const names=[...new Set(w.allocations.map(a=>a.mixGroup))];
@@ -132,7 +132,7 @@ setTimeout(()=>{
   d.getElementById('autoStackY').checked=false;
   {const lay=(cap,stackOn)=>{d.getElementById('floorCap').value=cap;d.getElementById('stackPallet').checked=stackOn};
    const Cp=part('C',{qtyCarton:12,cartonH:20,qtyPallet:240,palletH:110,grossPallet:180}),Bp=part('B',{qtyCarton:6,cartonD:55,cartonW:36,cartonH:30,qtyPallet:96,palletH:120,grossPallet:200});
-   w.parts=[part('A'),Bp,Cp];w.models=[{model:'A',planQty:200*17+60,actualQty:null,packingModel:'A'},{model:'B',planQty:96*4+30,actualQty:null,packingModel:'B'},{model:'C',planQty:240*5+120,actualQty:null,packingModel:'C'}];
+   w.parts=[part('A'),Bp,Cp];w.allocations=[];w.models=[{model:'A',planQty:200*17+60,actualQty:null,packingModel:'A'},{model:'B',planQty:96*4+30,actualQty:null,packingModel:'B'},{model:'C',planQty:240*5+120,actualQty:null,packingModel:'C'}];
    lay(20,true);w.generateAllocations();w.renderCalc();
    const st=w.planStacking(),sim=d.getElementById('simLayout');
    ok(st.pairs.length>=3&&sim.querySelectorAll('table.stk tr.pair').length===st.pairs.length,'stacking plan table highlights every stacked pair ('+st.pairs.length+')');
@@ -152,7 +152,7 @@ setTimeout(()=>{
    lay(20,true);}
   // ---- Stack = Y = two pallets of the SAME Model stacked, counted as ONE (one Seq, one floor position); the sketch draws both pallets
   {const ZY=part('ZY',{qtyCarton:8,qtyPallet:64,palletH:107,cartonH:25,palletStack:'Y'}),B=part('B',{palletStack:'N'});w.parts=[ZY,B];
-   const run=q=>{w.models=[{model:'ZY',planQty:q,actualQty:null,packingModel:'ZY'},{model:'B',planQty:60,actualQty:null,packingModel:'B'}];lay(40,false);w.generateAllocations();w.renderCalc();return w.simPallets().find(p=>p.rows.some(a=>a.shipmentModel==='ZY'&&!w.isMixAllocation(a)))};
+   const run=q=>{w.allocations=[];w.models=[{model:'ZY',planQty:q,actualQty:null,packingModel:'ZY'},{model:'B',planQty:60,actualQty:null,packingModel:'B'}];lay(40,false);w.generateAllocations();w.renderCalc();return w.simPallets().find(p=>p.rows.some(a=>a.shipmentModel==='ZY'&&!w.isMixAllocation(a)))};
    function lay(cap,on){d.getElementById('floorCap').value=cap;d.getElementById('stackPallet').checked=on}
    const skids=()=>w.eval("s3items(SIM3.scene,[0,-1,.5]).filter(i=>i.k==='skid').length");
    let pl=run(128);
