@@ -4,7 +4,8 @@
 export const MAX_BYTES = 3_000_000;
 export const WRITE_ROLES = ['admin', 'logistics', 'warehouse'];
 export const UPLOAD_TTL = 600, VIEW_TTL = 900;
-const DEFAULT_ORIGINS = ['https://nattapongfc11-max.github.io', 'http://localhost:8000', 'http://localhost:8080', 'http://127.0.0.1:8000'];
+// v3.29: the site is moving to the GitHub Organization ptm-warehouse; both addresses are allowed during and after the move
+const DEFAULT_ORIGINS = ['https://nattapongfc11-max.github.io', 'https://ptm-warehouse.github.io', 'http://localhost:8000', 'http://localhost:8080', 'http://127.0.0.1:8000'];
 
 // ---- R2 secrets: normalised + validated here (pure; the result NEVER contains a secret value, only names / lengths) ----
 const clean = v => String(v == null ? '' : v).trim();

@@ -1,7 +1,7 @@
 # CLC-WH-Loading-Calculator
 CLC – Container Loading Calculator for Logistics and Warehouse (Pioneer Manufacturing).
 
-- **Web app:** https://nattapongfc11-max.github.io/CLC-WH-Loading-Calculator/
+- **Web app:** https://ptm-warehouse.github.io/CLC-WH-Loading-Calculator/ (GitHub Organization `ptm-warehouse`; until the repository is transferred there it is still https://nattapongfc11-max.github.io/CLC-WH-Loading-Calculator/ — the app works on both, steps in `docs/OFFICIAL_URL.md`)
 - **Database / auth:** Supabase project "CLC Warehouse" (`part_master`, `destination_ports`, `shipment_options`, `shipment_plans`)
 - **Files:** `index.html` (UI + calculation logic), `supabase.js` (auth, cloud sync, realtime), `README.txt` (warehouse rules and calculation notes)
 
@@ -90,7 +90,7 @@ Some customers require photos of the container. Tick **Customer ต้องก�
 2. R2 → **Manage API tokens** → create a token with **Object Read & Write** limited to that bucket. Note the *Access Key ID*, *Secret Access Key* and your *Account ID* (R2 overview; **32 hex characters**, not the account name).
 3. Bucket → **Settings → CORS policy** (JSON tab; the origin must match exactly – no trailing `/`, no path. Without it the browser blocks the upload with “No 'Access-Control-Allow-Origin' header”):
    ```json
-   [{"AllowedOrigins":["https://nattapongfc11-max.github.io"],"AllowedMethods":["PUT","GET","HEAD"],"AllowedHeaders":["*"],"ExposeHeaders":["ETag"],"MaxAgeSeconds":3600}]
+   [{"AllowedOrigins":["https://ptm-warehouse.github.io","https://nattapongfc11-max.github.io"],"AllowedMethods":["PUT","GET","HEAD"],"AllowedHeaders":["*"],"ExposeHeaders":["ETag"],"MaxAgeSeconds":3600}]
    ```
 4. Bucket → **Settings → Object lifecycle rules**: delete objects after the retention you need (e.g. 365 days). The photo rows stay in the database until the plan is deleted; expired files simply show an empty thumbnail.
 5. Supabase → **Edge Functions → photos → Secrets** (never paste these in chat or commit them): `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`.
@@ -193,6 +193,16 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 - Test `tests/dates.test.js` scans every page, dashboard grouping, Booking dialog and print document in Standard / English / 日本語 and fails if any `yyyy-mm-dd` is still visible.
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
+
+## v3.29 – the site address moves to the GitHub Organization `ptm-warehouse`
+
+The address contained the personal GitHub account name (`nattapongfc11-max.github.io/…`). GitHub Pages addresses are always `<owner>.github.io/<repository>`, so the name can only change by moving the repository to a new owner: the Organization **ptm-warehouse** → `https://ptm-warehouse.github.io/CLC-WH-Loading-Calculator/`.
+
+- **The code now works on both addresses** (no address is hard-coded any more): the link in the sign-up confirmation e-mail returns to the page the app is running on (`clcSiteUrl()` in `supabase.js`), and the Edge Functions `users` and `photos` accept both origins (`https://nattapongfc11-max.github.io` and `https://ptm-warehouse.github.io`). Manifest and Service Worker use relative paths and need no change.
+- **Not done by code (owner steps):** create the Organization, transfer the repository, Supabase URL Configuration, Cloudflare R2 CORS, redeploy the two Edge Functions (or set their `ALLOWED_ORIGINS` secret) — the ordered checklist is in `docs/OFFICIAL_URL.md`.
+- Tests: `signup` (the e-mail link returns to the current address, old and new), `photos` / `createuser` (new origin allowed, foreign origin refused).
+
+No database change in v3.29.
 
 ## v3.28 – Pallet Allocation: Pallet Dimension Calculation + 3D for every pallet · one "Print Slip & Sketch" button · column / box sizes · Mix gross once · Net kg on the Slip · full-width page
 
@@ -543,8 +553,8 @@ What was wrong (found from the Supabase Auth logs):
 App changes (`supabase.js`): clear Thai/English/日本語 messages for new account (e-mail sent · admin approval still needed), e-mail already registered, invalid e-mail, rate limit (~1 min), "not authorized" (default SMTP), weak password; the page now understands the return from the e-mail link (expired / already used → what to do; confirmed → "E-mail confirmed ✓" next to the pending-approval message) and removes the error from the address bar. Tests: `tests/signup.test.js`.
 
 **Dashboard settings (cannot be changed from the app — Supabase → Authentication):**
-1. *URL Configuration → Site URL* = `https://nattapongfc11-max.github.io/CLC-WH-Loading-Calculator/`
-2. *URL Configuration → Redirect URLs* → add `https://nattapongfc11-max.github.io/CLC-WH-Loading-Calculator/` and `https://nattapongfc11-max.github.io/CLC-WH-Loading-Calculator/**`
+1. *URL Configuration → Site URL* = `https://ptm-warehouse.github.io/CLC-WH-Loading-Calculator/` (after the move; before it, the old `https://nattapongfc11-max.github.io/CLC-WH-Loading-Calculator/`)
+2. *URL Configuration → Redirect URLs* → add `https://ptm-warehouse.github.io/CLC-WH-Loading-Calculator/` and `https://ptm-warehouse.github.io/CLC-WH-Loading-Calculator/**` (keep the old two entries while both addresses are in use)
 3. *SMTP Settings* → use the company SMTP (the built-in sender is rate-limited and meant for testing only).
 4. A company address such as `…@pioneer-global.com` is accepted only if the domain publishes an MX (or A) record — ask IT; until then create those accounts as admin (Supabase → Authentication → Users → Add user) and approve them on the Users page.
 

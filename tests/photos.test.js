@@ -47,6 +47,8 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); i
   // ---- CORS -----------------------------------------------------------------------------
   const pre = await mk('admin').call(null, 'OPTIONS');
   ok(pre.s === 204 && pre.h.get('access-control-allow-origin') === 'https://nattapongfc11-max.github.io' && /authorization/.test(pre.h.get('access-control-allow-headers')), 'CORS preflight allows the GitHub Pages site');
+  const neo = await mk('admin').call(null, 'OPTIONS', { origin: 'https://ptm-warehouse.github.io' });
+  ok(neo.s === 204 && neo.h.get('access-control-allow-origin') === 'https://ptm-warehouse.github.io', 'v3.29: the new GitHub Organization address (ptm-warehouse.github.io) is allowed too');
   const evil = await mk('admin').call({ action: 'status' }, 'POST', { origin: 'https://evil.example' });
   ok(evil.h.get('access-control-allow-origin') !== 'https://evil.example', 'unknown origin is not echoed back');
   ok((await mk('admin').call({}, 'GET')).s === 405, 'GET -> 405');
