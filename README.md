@@ -194,6 +194,17 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.25 – Weights and dimensions are shown as whole numbers
+
+Weights (kg) and dimensions (cm) no longer show decimals in the plan screens and print documents: 61.9 × 42.8 cm is shown as 62 × 43, 133.9 cm as 134, 788.4 kg as 788.
+
+- **Display only.** Part Master values, allocations and saved plans keep their exact decimals, so every calculation (layers, heights, fit checks, container length, payload) is unchanged. A Pallet D / W / H box shows the rounded number, and what you type in it is stored exactly as typed.
+- **Where.** WH Calculate (Pallet Allocation, Summary, Mix Pallet panel, Carton Allocation / Carton Auto, 3D labels), Plan Detail, Shipment Slip, Print Sketch, Delivery Note, Delivery Booking and the Stack table. One helper `fmtI()` (and `rdI()` for input boxes) does it.
+- **Kept with decimals on purpose.** CBM (m³), percentages, quantities, the Net kg/PC unit weight and the Part Master list (master data, so a wrong 0.1 cm is still visible there).
+- Test: `tests/round325.test.js` (helpers, the allocation table and its input boxes, Summary, Slip, Print Sketch, Plan Detail, Mix panel, Part Master list unchanged); `tests/sketch.test.js` now expects the footprint as 62×43.
+
+No database change in v3.25.
+
 ## v3.24 – Mix Pallet: the incomplete layers on top are merged into one layer (height gap > 8 cm allowed)
 
 Reported case (PTM-261203-S-005, a Manual Mix Pallet of 4 Models, 24 cartons): Layer 3 held 6 cartons of 43.3 cm and Layer 4 only 2 cartons of 34.3 cm, so the pallet was 168.2 cm high, although all 8 cartons fit on ONE layer (placing them by hand works). The 8 cm rule ("cartons of one layer differ in height by 8 cm at most") kept them apart because 43.3 − 34.3 = 9 cm.

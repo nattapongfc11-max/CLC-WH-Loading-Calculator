@@ -57,7 +57,7 @@ function thaiLeft(root){const out=[];const wk=root.ownerDocument.createTreeWalke
   const K={};[...$('pdSum').querySelectorAll('.kpi')].forEach(k=>K[k.children[0].textContent]=k.children[1].textContent);
   const sm=p0.summary;
   ok(K['Total Model']==='3'&&K['Physical Pallet']===String(sm.pallets)&&K['Total Qty']===w.eval('fmt')(sm.qty),'3 Container Summary: models / physical pallet / total qty equal the values saved with the plan');
-  ok(K['Gross Weight']===w.eval('fmt')(sm.gross)+' kg'&&K['Net Weight']===w.eval('fmt')(sm.net)+' kg'&&K['Total CBM']===w.eval('fmt')(sm.cbm)+' m³','Container Summary: net / gross / CBM equal the saved values (same maths as WH Calculate)');
+  ok(K['Gross Weight']===w.eval('fmtI')(sm.gross)+' kg'&&K['Net Weight']===w.eval('fmtI')(sm.net)+' kg'&&K['Total CBM']===w.eval('fmt')(sm.cbm)+' m³','Container Summary: net / gross / CBM equal the saved values (same maths as WH Calculate)');
   ok(Object.keys(K).join()==='Total Model,Total CTN,Physical Pallet,Total Qty,Net Weight,Gross Weight,Total CBM,Tare Applied','Container Summary shows the same 8 figures as WH Calculate');
   ok(/40HC/.test(txt('pdSum'))&&/\d+ \/ \d+/.test(txt('pdSum')),'Container Summary: container type and floor positions used / capacity');
   const svg=$('pd3d');ok($('pd3Box').style.display!=='none'&&svg.innerHTML.length>2000&&/pd3bg/.test(svg.innerHTML),'4 Simulate Layout: the 3D picture of this plan is drawn');
