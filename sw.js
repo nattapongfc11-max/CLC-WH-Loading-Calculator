@@ -3,7 +3,7 @@
    - handles a click on a status notification (focus the open window and tell it which page to show, or open a new one);
    - NEVER touches another origin: Supabase (data, login) and Cloudflare R2 (photos) go straight to the network and nothing from them is stored in a cache.
    Updating: a new version of this file waits until the user taps "โหลดใหม่" in the page (message SKIP_WAITING), so an open session is never swapped under the user. */
-const VERSION = '3.21.0';
+const VERSION = '3.22.0';
 const CACHE = 'clc-shell-' + VERSION;
 const INDEX = './index.html';
 const NAV_TIMEOUT = 4000; // ms: a slow / hanging connection falls back to the stored page instead of a blank screen
