@@ -194,6 +194,18 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.24 – Mix Pallet: the incomplete layers on top are merged into one layer (height gap > 8 cm allowed)
+
+Reported case (PTM-261203-S-005, a Manual Mix Pallet of 4 Models, 24 cartons): Layer 3 held 6 cartons of 43.3 cm and Layer 4 only 2 cartons of 34.3 cm, so the pallet was 168.2 cm high, although all 8 cartons fit on ONE layer (placing them by hand works). The 8 cm rule ("cartons of one layer differ in height by 8 cm at most") kept them apart because 43.3 − 34.3 = 9 cm.
+
+- **Top layer exception.** The incomplete layers always end up on TOP of the pallet and nothing stands on them, so a shorter carton there only leaves air above it. When **all** the incomplete layers fit together into **one** layer, they are merged into that one layer even if the carton heights differ by more than 8 cm (the layer is as high as its tallest carton).
+- Only ONE resulting layer is accepted. If they would need two layers, nothing changes (the lower one would carry a layer again, so the 8 cm rule still applies there). Full layers and layers within 8 cm are packed exactly as before.
+- Such a pallet is marked "ชั้นบนสุดสูงไม่เท่ากัน · ซ้อนเป็นตัวบนเท่านั้น" (top layer uneven · can only be the top of a stack): no Pallet is stacked on it. The layer row shows the "สูงต่าง N cm" chip with an explanation.
+- The reported pallet: 4 layers / 168.2 cm → 3 layers / **133.9 cm** (X7850 × 8 · FH × 8 · S5250 × 5 + S4250 × 1 + FH × 2 on top). Still above 130 cm, so an automatic group would still be split into two pallets; a Manual "1 Physical Pallet" stays one pallet with the warning.
+- Test: `tests/toplayer324.test.js` (the real cartons, the cases that must not change, the Mix card in Standard / English / 日本語).
+
+No database change in v3.24.
+
 ## v3.23 – Mix Pallet: same / similar carton size first
 
 Before, every remainder pallet (Pallet เศษ) of the plan was put into ONE Mix group and then cut by height, so cartons of different sizes were mixed even when a same-size partner existed.

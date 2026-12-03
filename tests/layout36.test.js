@@ -52,7 +52,9 @@ setTimeout(()=>{
    ok(g.valid&&g.heightGroups.length===2&&g.layers===1&&g.merged===1&&g.stack[0].layer.cartons===6,'30 cm x3 + 25 cm x3 (5 cm apart): the two incomplete layers are merged into ONE layer of 6 cartons (was 2 layers)');
    ok(g.stack[0].h===30&&Math.abs(g.stack[0].layer.hGap-5)<1e-9&&g.totalHeight===13+30,'the layer is as high as its tallest carton (30), the height gap inside it is 5 cm, pallet = 13 + 30 = '+g.totalHeight+' cm');
    g=mixGroup([['A',50.5,29.6,30,3],['B',46.3,28.1,20,3]]);
-   ok(g.valid&&g.layers===2&&g.merged===0&&g.stack.every(x=>x.layer.hGap===0),'30 cm x3 + 20 cm x3 (10 cm apart, more than 8): NOT merged, 2 separate layers');
+   ok(g.valid&&g.layers===1&&g.merged===1&&g.stack[0].topMerge&&g.stack[0].partial&&g.stack[0].h===30&&Math.abs(g.stack[0].layer.hGap-10)<1e-9,'30 cm x3 + 20 cm x3 (10 cm apart, more than 8): v3.24 — both incomplete layers fit in ONE layer, so they are merged into one TOP layer (height gap 10 cm, top only)');
+   g=mixGroup([['A',50.5,29.6,30,6],['B',46.3,28.1,20,6]]);
+   ok(g.valid&&g.layers===2&&g.merged===0&&g.stack.every(x=>x.layer.hGap===0&&!x.topMerge),'30 cm x6 + 20 cm x6 (10 cm apart, 12 cartons do not fit on one layer): NOT merged, 2 separate layers (the 8 cm rule still applies)');
    g=mixGroup([['A',50.5,29.6,30,3],['B',46.3,28.1,22,3]]);
    ok(g.valid&&g.layers===1&&Math.abs(g.stack[0].layer.hGap-8)<1e-9,'30 cm + 22 cm (exactly 8 cm apart): merged, height gap 8 cm');
    // full layers stay pure (same height, no gap); only the leftovers are merged
@@ -69,7 +71,7 @@ setTimeout(()=>{
      const rows=[];const nt=2+Math.floor(rnd()*3);for(let i=0;i<nt;i++){const s=sizes[Math.floor(rnd()*sizes.length)];rows.push(['M'+i+'_'+it,s[0],s[1],20+Math.floor(rnd()*4)*3+Math.floor(rnd()*2),3+Math.floor(rnd()*30)])}
      const total=rows.reduce((s,r)=>s+r[4],0),gg=mixGroup(rows);
      if(!gg.valid||gg.stack.reduce((s,x)=>s+x.layer.cartons,0)!==total)bad++;
-     if(gg.stack.some(x=>x.layer.hGap>8+1e-9||x.layer.placements.some(p=>p.h>x.h+1e-9)))gapOver++;
+     if(gg.stack.some((x,i)=>(x.layer.hGap>8+1e-9&&!(x.topMerge&&x.partial&&i===gg.stack.length-1))||x.layer.placements.some(p=>p.h>x.h+1e-9)))gapOver++;   // v3.24: only the merged TOP layer may exceed 8 cm
      // layers if every height were its own group
      const sep=w.eval('(function(rows){var by=new Map();rows.forEach(function(r){var k=String(r[3]);by.set(k,(by.get(k)||0)+0)});return 0})'),_=sep;
      const by=new Map();rows.forEach(r=>{(by.get(r[3])||by.set(r[3],[]).get(r[3])).push(r)});
@@ -78,7 +80,7 @@ setTimeout(()=>{
      if(gg.layers>sepLayers)bad++;
    }
    ok(bad===0,N+' random Mix groups: every carton placed once, never more layers than packing each height separately');
-   ok(gapOver===0,'no layer holds cartons more than 8 cm apart, and no carton is taller than its layer');
+   ok(gapOver===0,'no layer holds cartons more than 8 cm apart (except the merged top layer, which is the last, incomplete layer), and no carton is taller than its layer');
    ok(fewer>=N/2,'merging within 8 cm gives fewer layers in '+fewer+' of '+N+' random groups');
   }
   // the 3D picture draws every carton at its OWN height (shorter cartons leave a gap above them)
