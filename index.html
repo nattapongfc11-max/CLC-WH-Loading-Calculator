@@ -413,15 +413,29 @@ function pmBaseMissing(p){
   const ph=n(p.palletH),h=n(p.cartonH);if(!(ph>MIX_BASE_H&&h>=10&&n(p.palletD)>=60&&n(p.palletW)>=60))return false;   // a loose-carton record (the "pallet" is the carton itself) has no pallet at all
   const k0=Math.round(ph/h);if(k0<1)return false;
   const k1=Math.round((ph-MIX_BASE_H)/h),d0=Math.abs(ph-k0*h),d1=k1>=1?Math.abs(ph-MIX_BASE_H-k1*h):Infinity;
+  // v3.27: and the record must hang together: cartons per pallet / layers = a whole number per layer (DMH-Z5350BT02/XNCS: 142 = 4 x 35.5 but 18 cartons on 4 layers = 4.5 per layer, so 142 is not a clean "load only" figure)
+  const qc=n(p.qtyCarton),qp=n(p.qtyPallet);if(qc>0&&qp>0){const per=(qp/qc)/k0;if(Math.abs(per-Math.round(per))>0.01)return false}
   return d0<=0.5&&d0<d1-1e-9;
 }
 function pmSpan(p){return n(p.palletH)-(pmBaseMissing(p)?0:MIX_BASE_H)}   // the height of the cartons alone on a full pallet
+// v3.27 · cartons per layer of a one-Model pallet. Part Master first (cartons per pallet / layers) when that is a whole number; when it is NOT, the carton on the 110 x 110 pallet decides
+// (the standard layer patterns, mixLayerCap). Before it was always the raw Part Master figure: DMH-Z5350BT02/XNCS says 18 cartons on 4 layers = 4.5 per layer although 6 fit on one layer (2 x 3),
+// so 23 cartons became 6 layers = 206.5 cm (the drawing showed 5 per layer, 5 layers) instead of 6 + 6 + 6 + 5 = 4 layers = 155 cm.
+function pmPerLayer(p,w,d,Lfull){
+  const spec=(n(p.qtyPallet)/n(p.qtyCarton))/Lfull;
+  if(Math.abs(spec-Math.round(spec))<0.01)return Math.round(spec);   // the Part Master hangs together (whole cartons on every layer): the warehouse's own figure, as before
+  const geo=w>0&&d>0?mixLayerCap({key:'u',w,d}):0;                    // it does not (4.5 per layer): what the carton allows on the pallet, never below the Part Master average
+  return Math.max(geo,Math.ceil(spec-1e-9));
+}
 function unitHeights(a){
   const p=partFor(a.packingModel)||partFor(a.shipmentModel);if(!p)return [];
   const ph=n(p.palletH),ch=n(p.cartonH),qc=n(p.qtyCarton),qp=n(p.qtyPallet),q=n(a.qtyPallet);
   if(!(ph>MIX_BASE_H&&qc>0&&qp>0&&q>0))return [];
-  const span=pmSpan(p),Lfull=Math.max(1,Math.round(span/(ch>0?ch:span))),layerH=span/Lfull,perLayer=(qp/qc)/Lfull;
-  const hOf=x=>{const layers=Math.max(1,Math.ceil((x/qc)/perLayer-1e-9));return Math.round((MIX_BASE_H+layers*layerH)*10)/10};
+  const span=pmSpan(p),Lfull=Math.max(1,Math.round(span/(ch>0?ch:span))),layerH=ch>0?ch:span/Lfull,perLayer=pmPerLayer(p,n(p.cartonW)||n(a.cartonW),n(p.cartonD)||n(a.cartonD),Lfull);
+  const hOf=x=>{
+    if(Math.abs(x-qp)<1e-9)return Math.round((MIX_BASE_H+span)*10)/10;   // a full standard pallet = the Part Master height (plus the 13 cm pallet when it holds the load only)
+    const layers=Math.max(1,Math.ceil((x/qc)/perLayer-1e-9));return Math.round((MIX_BASE_H+layers*layerH)*10)/10;
+  };
   if(String(a.stack).toUpperCase()!=='Y'||q<=qp+1e-9)return [hOf(q)];
   return [hOf(qp),hOf(q-qp)];
 }
@@ -1367,7 +1381,7 @@ const SKETCH_CSS=`
 const SK_LS=1.5; // the container picture is drawn small on paper: its pallet labels are drawn 1.5x bigger than on screen
 // How the physical pallets of ONE pallet position are built, layer by layer: the same numbers as "Mix Pallet Dimension Calculation" in WH Calculate.
 // Mix Pallet / Pallet เศษ(Mix) come from that calculation; a single-model pallet uses the Part Master rule the app already uses for its height
-// (layers = round((Pallet H - base) / Carton H), cartons per layer = cartons per pallet / layers). A Stack = Y position carries 2 pallets: bottom first, top = the rest.
+// (layers = round((Pallet H - base) / Carton H), cartons per layer = cartons per pallet / layers, or what the carton allows on the 110 x 110 pallet when that is not a whole number). A Stack = Y position carries 2 pallets: bottom first, top = the rest.
 function palletLevels(pl,layouts){
   const lay=pl.mix?layouts.find(x=>x.group.toLowerCase()===pl.key.slice(4)):null;
   if(pl.mix){
@@ -1377,7 +1391,7 @@ function palletLevels(pl,layouts){
   const a=pl.rows[0],p=partFor(a.packingModel)||partFor(a.shipmentModel)||{},w=n(a.cartonW),d=n(a.cartonD),h=n(a.cartonH);
   const qc=n(p.qtyCarton)||n(a.qtyCarton),qp=n(p.qtyPallet),ph=n(p.palletH),q=n(a.qtyPallet);
   if(!(w>0&&d>0&&h>0&&qc>0&&qp>0&&ph>MIX_BASE_H&&q>0))return {parts:[],bad:true};
-  const Lfull=Math.max(1,Math.round(pmSpan(p)/h)),per=Math.max(1,Math.round((qp/qc)/Lfull)),qs=pl.units?[Math.min(q,qp),q-Math.min(q,qp)].filter(x=>x>1e-9):[q];
+  const Lfull=Math.max(1,Math.round(pmSpan(p)/h)),per=Math.max(1,Math.round(pmPerLayer(p,w,d,Lfull))),qs=pl.units?[Math.min(q,qp),q-Math.min(q,qp)].filter(x=>x>1e-9):[q];
   // how the cartons of ONE layer lie on the 110x110 pallet (only drawn when the packing really gives that many per layer)
   const full=mixPackOneLayer([{key:'u',model:a.shipmentModel,w,d,h,count:per}],{u:per}),orient=full.placed===per?(()=>{const o=new Map();full.placements.forEach(z=>{const k=z.w+'x'+z.d+'|'+z.rotated;if(!o.has(k))o.set(k,{w:z.w,d:z.d,rot:z.rotated,count:0});o.get(k).count++});return [...o.values()]})():[];
   const parts=qs.map(x=>{const ctn=Math.max(1,Math.ceil(x/qc-1e-9)),lv=[];let left=ctn;
