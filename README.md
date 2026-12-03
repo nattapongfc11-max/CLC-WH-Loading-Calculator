@@ -194,6 +194,17 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.23 – Mix Pallet: same / similar carton size first
+
+Before, every remainder pallet (Pallet เศษ) of the plan was put into ONE Mix group and then cut by height, so cartons of different sizes were mixed even when a same-size partner existed.
+
+- **Same / similar size first.** Remainders whose cartons have the same or a similar size share a Mix Pallet. Similar = every side within **3 cm or 8 %** (D and W may be swapped, a carton turned 90° is the same size).
+- Inside a same-size group whole Models are kept together on a pallet (no Model cut into pieces) when that needs no more pallets than cutting the group by height; otherwise the group is cut by height as before.
+- **Then other sizes.** A remainder with no same / similar size is mixed with the **nearest** other size, as long as the Mix Pallet stays within 130 cm; if nothing fits it stays alone (Pallet เศษ).
+- Applies when the plan is calculated (Recalculate, Actual WH Qty, adding / pasting Models) and when a Stack setting changes. Manual pallets and a Manual Mix Pallet are never regrouped.
+- Example: S4250 + S5250 + X7850 (28.2 × 46.4 × 43.3) form one Mix Pallet; FH (29 × 50.8 × 34.3) stays on its own because together they would be 168 cm.
+- The rule is shown in the Mix Pallet Dimension Calculation panel. Test: `tests/mixsize323.test.js`.
+
 ## v3.22 – a Manual Mix Pallet stays ONE pallet
 
 When several Models were put on one pallet with **＋ Add Manual Pallet Row → รวมเป็น Mix Pallet เดียว (1 Physical Pallet)**, the 130 cm rule for automatic Mix groups split it again into Mix Pallet 1, 2 … (e.g. 4 Models, 24 cartons ≈ 168 cm became two pallets).

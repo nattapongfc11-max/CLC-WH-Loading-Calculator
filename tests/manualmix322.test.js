@@ -24,7 +24,7 @@ setTimeout(async()=>{
   w.toast=(m)=>{toasts.push(String(m))};
 
   // ---------- 0. baseline: the automatic remainder group of the same Models IS split (unchanged behaviour)
-  setup(FOUR);
+  setup([['T1',72],['T2',72],['T3',72]],PARTS().concat([part('T1',{qtyPallet:200}),part('T2',{qtyPallet:200}),part('T3',{qtyPallet:200})]));   // 3 x 9 cartons of one size: 27 cartons need 2 pallets by height, 3 whole Models would need 3
   ok(groups().length===2&&w.allocations.some(a=>a.mixFam),'automatic Mix group above 130 cm is still split into several pallets ('+groups().join(', ')+')');
 
   // ---------- 1. the reported case: Manual Mix of 4 Models = ONE Mix Pallet
@@ -76,7 +76,7 @@ setTimeout(async()=>{
   addManual([[0,8],[1,40],[2,64],[3,40]],'mix');
   ok(groups().length===1,'(manual Mix is one group)');
   w.clearManualPallets();
-  ok(w.allocations.every(a=>!a.mixLock&&a.manual!==true)&&groups().length===2,'Clear Manual Pallets → automatic arrangement (split again: '+groups().join(', ')+')');
+  ok(w.allocations.every(a=>!a.mixLock&&a.manual!==true)&&groups().length===2,'Clear Manual Pallets → automatic arrangement again (same-size Models together, FH alone: '+groups().join(', ')+')');
 
   // ---------- 6. another automatic remainder group never takes the Manual Mix name
   setup([['S4250',200],['S5250',40],['X7850',64],['FH',40],['S4250B',30]],PARTS().concat([part('S4250B',{qtyPallet:200})]));
