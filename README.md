@@ -194,6 +194,18 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.21 – Manual Pallet keeps its quantity when the plan is recalculated
+
+A pallet set by hand is now **locked**. Before, any recalculation (Recalculate, typing an Actual WH Qty, adding a Model, pasting from Excel, changing a Stack) rebuilt every pallet from the Part Master and the quantity typed into a Manual pallet was lost.
+
+- **Manual pallets** = rows made with **＋ Add Manual Pallet Row**, or any row whose *Qty/Pallet* is typed in the table (the cell is marked orange). Old saved rows with the remark "Manual" count too.
+- On every recalculation the Manual pallets are kept exactly as set; the automatic pallets only take the **remaining quantity** of each Model (Shipment Qty − Manual qty), so each Model total still equals its Shipment Qty. Net / Gross / cartons / height follow the Manual quantity.
+- A Manual pallet on a **Stack = Y** Model above one pallet's capacity is now a stacked pair (Stack = Y, taller), as the automatic pallets are.
+- A Manual **Mix Pallet** keeps its group; the automatic remainder group never takes the same name.
+- If the Manual quantity of a Model is more than its Shipment Qty, nothing is dropped; the automatic pallets get 0 and a warning is shown.
+- New button **↺ Clear Manual Pallets** (shown only while a Manual pallet exists): removes all Manual pallets and arranges the plan again from the Part Master.
+- Test: `tests/manual321.test.js`.
+
 ## v3.20 – menu order · "WH Calculate" is now "Shipment Order Record" · Net / Gross weight per Pallet
 
 - **Menu order:** ▦ Dashboard · ▤ Shipment Order Record · ◫ WH FG · Dimension · ☑ Logistics · Schedule · ⛟ Delivery Booking · ◷ Loading History · ◈ Management Overview · ▣ Part & Packing Master · ⌖ Destination-Port · 👥 Users (admin). Only the order of the buttons changed – page ids, permissions and links are the same.
