@@ -194,6 +194,19 @@ No database change in v3.1. Tests: `tests/lang.test.js` (new), `tests/sketch.tes
 
 No database change in v3.2. Tests: `tests/dates.test.js` (new), `tests/sketch.test.js` (layers, floor plan, pagination, camera / label consistency), `tests/delivery.test.js`, `tests/lang.test.js`.
 
+## v3.27 – PTM-261203-S-006: one "cartons per layer" figure for the height and the drawing
+
+Reported on PTM-261203-S-006: the system calculated 4 cartons per layer (a 206.5 cm pallet) but 6 really fit on one layer.
+
+- **Cause.** For a one-Model pallet the app took the cartons per layer from the Part Master only: (Qty/Pallet ÷ pcs per carton) ÷ layers. DMH-Z5350BT02/XNCS says 72 pcs = 18 cartons on a height of 142 cm = 4 layers of 35.5 cm, i.e. 4.5 cartons per layer. The height used 4.5 (23 cartons → 6 layers = 13 + 6 x 35.5 = 206.5 cm), the drawing rounded it to 5 (Layer 1–4 x 5, Layer 5 x 3), while the packer on the 110 x 110 pallet puts 6 of that 53.7 x 34.4 cm carton on a layer (2 x 3, no overhang): 6 + 6 + 6 + 5 = 4 layers = 155 cm.
+- **Now one figure for both** (`pmPerLayer()`): the Part Master figure when it is a whole number (every consistent record is unchanged); when it is not (4.5), what the carton allows on the pallet, never below the Part Master average. S-006 = 92 pcs on one pallet → H 155 cm, "Layer 1–3 · 6 ctn", "Layer 4 · 5 ctn".
+- **`pmBaseMissing()`** (v3.26 "load only" rule) now also requires the record to hang together; 142 = 4 x 35.5 with 4.5 cartons per layer is not treated as a load-only height, so no 13 cm is added to it.
+- **Part Master is not changed.** DMH-Z5350BT02/XNCS (and DMH-Z5350BT02/XNRC, also 72 pcs on 142 cm) should be checked by the warehouse: 72 pcs = 18 cartons vs 96 pcs = 24 cartons (4 layers x 6, the same carton on sibling records) and the pallet height. A full standard pallet of such a record still uses the Part Master height until it is corrected.
+- Saved plans keep their stored heights until their rows are recalculated (open the plan, change / re-enter a Qty/Pallet, Save).
+- Test: `tests/perlayer327.test.js`.
+
+No database change in v3.27.
+
 ## v3.26 – PTM-261203-S-005: Layer 3 laid as a Pinwheel · the 13 cm pallet added to a "load only" Part Master height
 
 Reported on PTM-261203-S-005 (Manual Mix of 4 Models, 24 cartons, plus Full pallet 1 of DEH-S4250BT/XNGS).
